@@ -1,7 +1,7 @@
 // CarboxMol Scientific Society (CMSS) - PWA Service Worker (Oflayn və Canlı Sinxronizasiya Mühərriki)
-// Versiya: 3.0.0
+// Versiya: 3.0.1
  
-const CACHE_VERSION = 'cmss-scientific-society-v3.0.0';
+const CACHE_VERSION = 'cmss-scientific-society-v3.0.1';
 const CORE_CACHE = `core-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 

@@ -1,5 +1,5 @@
 // CarboxMol Scientific Society (CMSS) - Bioconductor Hesablama Genomikası Mərkəzi və Layihələr Platforması
-// Releases İdarəetməsi, Promoy Pipeline İcrası və Klub Layihələrinin Dərci
+// Releases İdarəetməsi, Birbaşa Pipeline İcrası və CMSS Layihələrinin Dərci
 
 const BIOCONDUCTOR_RELEASES = {
   "3.20": {
@@ -309,8 +309,8 @@ const INITIAL_PUBLISHED_PROJECTS = [
     stack: ["R (Bioconductor 3.20)", "DESeq2", "GenomicRanges", "Biostrings", "ggplot2"],
     biocPipelineKey: "deseq2",
     summary: "RNA-seq diferensial gen ifadəsi, genom koordinatlarının annotasiyası və bioloji sekvens manipulyasiyası üçün rəsmi Bioconductor 3.20 platforması. Canlı laboratoriya kod nümunələri və interaktiv hesablama boru kəmərləri.",
-    githubUrl: "https://github.com/SuleimanHajizadeh/WCU-Bioinformatics-Club",
-    badge: "Klubun Əsas Hesablama Hub-ı",
+    githubUrl: "https://github.com/cmss-org/CMSS-org.github.io",
+    badge: "CMSS Əsas Hesablama Hub-ı",
     actionType: "bioc"
   },
   {
@@ -337,7 +337,7 @@ const INITIAL_PUBLISHED_PROJECTS = [
     stack: ["JavaScript", "Bioinformatics Core", "FASTA Parser", "Genetic Translation"],
     biocPipelineKey: null,
     summary: "Real-vaxtda FASTA ardıcıllıqlarının emalı, GC/AT faiz nisbətləri, molekulyar kütlə hesablanması, komplementar/əks-komplementar zəncir generasiyası və universal genetik kod cədvəli üzrə zülal translyasiyası mühərriki.",
-    githubUrl: "https://github.com/SuleimanHajizadeh/WCU-Bioinformatics-Club",
+    githubUrl: "https://github.com/cmss-org/CMSS-org.github.io",
     badge: "Canlı Ardıcıllıq Analizatoru",
     actionType: "seq"
   }
@@ -798,7 +798,7 @@ const BioconductorEngine = {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `wcu_bioinfo_${this.currentPipelineKey}_bioc${this.currentReleaseKey}.R`;
+    link.download = `cmss_${this.currentPipelineKey}_bioc${this.currentReleaseKey}.R`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -815,7 +815,7 @@ const BioconductorEngine = {
   // -------------------------------------------------------------
   getProjects() {
     const data = getClubData();
-    if (!data.publishedProjects || !Array.isArray(data.publishedProjects) || data.publishedProjects.length !== INITIAL_PUBLISHED_PROJECTS.length || data.publishedProjects.some(p => p.id.includes("transcriptoviz") || p.id.includes("genomicpeaks") || p.id.includes("alphapredict") || p.id.includes("bioseqml") || (p.id === "proj-3d-structural-tools" && (p.title.includes("PyMOL") || (p.stack && p.stack.includes("PyMOL")))))) {
+    if (!data.publishedProjects || !Array.isArray(data.publishedProjects) || data.publishedProjects.length < INITIAL_PUBLISHED_PROJECTS.length || data.publishedProjects.some(p => p.id.includes("transcriptoviz") || p.id.includes("genomicpeaks") || p.id.includes("alphapredict") || p.id.includes("bioseqml") || (p.githubUrl && p.githubUrl.includes("WCU-Bioinformatics-Club")) || (p.id === "proj-3d-structural-tools" && (p.title.includes("PyMOL") || (p.stack && p.stack.includes("PyMOL")))))) {
       data.publishedProjects = JSON.parse(JSON.stringify(INITIAL_PUBLISHED_PROJECTS));
       saveClubData(data);
     }
@@ -890,11 +890,13 @@ const BioconductorEngine = {
       }
       if (btn) {
         if (t === tabKey) {
-          btn.classList.add("bg-teal-500", "text-slate-950", "shadow-lg");
-          btn.classList.remove("bg-slate-900", "text-slate-300");
+          btn.setAttribute("data-active", "true");
+          btn.classList.add("bg-teal-500", "text-slate-950", "font-bold", "shadow-lg");
+          btn.classList.remove("bg-slate-900", "text-slate-300", "font-semibold");
         } else {
-          btn.classList.remove("bg-teal-500", "text-slate-950", "shadow-lg");
-          btn.classList.add("bg-slate-900", "text-slate-300");
+          btn.setAttribute("data-active", "false");
+          btn.classList.remove("bg-teal-500", "text-slate-950", "font-bold", "shadow-lg");
+          btn.classList.add("bg-slate-900", "text-slate-300", "font-semibold");
         }
       }
     });
@@ -964,7 +966,9 @@ const BioconductorEngine = {
                 <span class="text-emerald-400">${tool.status}</span>
               </div>
               <p class="text-slate-400 text-[10px] leading-relaxed">
-                PyMOL, ChimeraX, Coot və GemmiMol ilə yanaşı klubumuzun yerli <strong>${tool.name}</strong> proqramı da CarboxMol Scientific Society (CMSS)-də dərslərdə və laboratoriyalarda tələbələrə canlı tədris olunacaqdır.
+                ${isOurs
+                  ? `CarboxMol Scientific Society (CMSS) tərəfindən açıq mənbəli inkişaf etdirilən yerli <strong>${tool.name}</strong> proqramı dərslərdə və laboratoriyalarda praktiki tədris olunur.`
+                  : `Beynəlxalq struktur biologiyası standartı olan <strong>${tool.name}</strong> proqramı CarboxMol Scientific Society (CMSS) dərslərində praktiki tədris olunur.`}
               </p>
             </div>
           </div>
@@ -985,8 +989,8 @@ const BioconductorEngine = {
                 <i class="fa-solid fa-calendar-check"></i> Sillabusda Bax
               </button>
             </div>
-            <button onclick="navigateTo('tasks')" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow">
-              <i class="fa-solid fa-flask"></i> Laboratoriya #2
+            <button onclick="navigateTo('members-portal')" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-flask"></i> Laboratoriya &amp; Tapşırıqlar
             </button>
           </div>
         </div>
@@ -1023,13 +1027,13 @@ const BioconductorEngine = {
       title: title,
       category: category || "Genomika & NGS",
       authors: authors,
-      date: "Oktyabr 2026",
+      date: new Date().toLocaleDateString("az-AZ", { month: "long", year: "numeric" }),
       status: "Dərc Edilib • Açıq Mənbə",
       stack: stack ? stack.split(",").map(s => s.trim()) : ["Bioconductor 3.20", "R"],
       biocPipelineKey: "deseq2",
       summary: summary,
-      githubUrl: github || "https://github.com/SuleimanHajizadeh/WCU-Bioinformatics-Club",
-      badge: "Klub Layihəsi"
+      githubUrl: github || "https://github.com/cmss-org",
+      badge: "CMSS Layihəsi"
     };
 
     const data = getClubData();

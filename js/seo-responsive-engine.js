@@ -90,13 +90,13 @@
     },
     register: {
       path: "register/",
-      title_az: "Kluba Üzvlük və Qeydiyyat Forması | CarboxMol Scientific Society (CMSS)",
-      title_en: "Club Membership & Registration Application | CarboxMol Scientific Society (CMSS)",
-      desc_az: "Qərbi Kaspi Universiteti və respublikanın bütün ali məktəb tələbələri üçün CarboxMol Scientific Society (CMSS)-ə rəsmi qeydiyyat və üzvlük müraciət forması.",
-      desc_en: "Official membership registration and application portal for students of Western Caspian University and universities across Azerbaijan.",
-      keywords: "bioinformatika klubuna qeydiyyat, tələbə üzvlük forması, WCU qeydiyyat, bioinformatika təhsili",
-      breadcrumb_az: "Kluba Üzvlük",
-      breadcrumb_en: "Club Membership"
+      title_az: "Üzvlük və Qeydiyyat Formu | CarboxMol Scientific Society (CMSS)",
+      title_en: "Membership & Registration Application | CarboxMol Scientific Society (CMSS)",
+      desc_az: "Azərbaycanın və beynəlxalq universitetlərin tələbə, tədqiqatçı və müəllimləri üçün CarboxMol Scientific Society (CMSS)-ə rəsmi onlayn üzvlük qeydiyyat forması.",
+      desc_en: "Official online membership registration and application portal for students, researchers, and mentors joining CarboxMol Scientific Society (CMSS).",
+      keywords: "CarboxMol Scientific Society qeydiyyat, CMSS üzvlük, bioinformatika qeydiyyat, tələbə üzvlük forması, WCU tərəfdaşlıq",
+      breadcrumb_az: "CMSS Üzvlük",
+      breadcrumb_en: "CMSS Membership"
     },
     "members-portal": {
       path: "#members-portal",
@@ -120,11 +120,11 @@
     },
     "president-portal": {
       path: "#president-portal",
-      title_az: "Klub Sədri Rəhbərlik Paneli | CarboxMol Scientific Society (CMSS)",
-      title_en: "Club President Leadership Portal | CarboxMol Scientific Society (CMSS)",
-      desc_az: "Klub Sədri Süleyman Hacızadə üçün rəsmi tələbə müraciətlərinin təsdiqi, tələbə və müəllim heyətinin idarə edilməsi və bulud sinxronizasiyası.",
-      desc_en: "Presidential portal for founder Suleyman Hajizadeh to review applications, manage member and faculty rosters, and supervise cloud data sync.",
-      keywords: "sədr paneli, klub idarəetmə, rəhbərlik kabineti, müraciətlərin təsdiqi",
+      title_az: "Sədr Rəhbərlik Paneli | CarboxMol Scientific Society (CMSS)",
+      title_en: "President Leadership Portal | CarboxMol Scientific Society (CMSS)",
+      desc_az: "CarboxMol Scientific Society (CMSS) Sədri Süleyman Hacızadə üçün rəsmi müraciətlərin təsdiqi, üzv və müəllim heyətinin idarə edilməsi və bulud sinxronizasiyası.",
+      desc_en: "Presidential portal for CarboxMol Scientific Society (CMSS) founder Suleyman Hajizadeh to review applications, manage member and faculty rosters, and supervise cloud data sync.",
+      keywords: "CMSS sədr paneli, CarboxMol Scientific Society idarəetmə, rəhbərlik kabineti, müraciətlərin təsdiqi",
       breadcrumb_az: "Sədr Paneli",
       breadcrumb_en: "President Portal"
     }

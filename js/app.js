@@ -1528,30 +1528,32 @@ async function handleTeacherRegistration(e) {
     }).catch(() => {});
   } catch (err) {}
 
-  // Push Notification via ntfy
+  // Canlı bulud şininə etibarlı göndəriş (CORS preflight-sız text/plain, 3 təkrar cəhd + oflayn outbox)
   try {
-    const ntfyPayload = {
-      topic: "cmss_org_cloud_sync_v1_secure",
-      title: `🎓 Yeni Müəllim/Mentor Müraciəti: ${sanitizedFullName}`,
-      message: `${sanitizedFullName} (@${cleanUsername}) müəllim/mentor olaraq qeydiyyatdan keçdi.\nKafedra: ${department}\nE-poçt: ${email}\nTel: ${phone || 'Qeyd edilməyib'}`,
-      tags: ["mortar_board", "briefcase", "new_teacher"],
-      priority: 4,
-      click: "https://cmss-org.github.io/#president-portal",
-      teacher: { ...newTeacher, password: "" },
-      data: { fullName: sanitizedFullName, email, department, title: sanitizedTitle },
+    const teacherCloudPayload = {
+      eventId: "evt-treg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      action: "REGISTER_TEACHER",
+      teacherId: teacherId,
+      username: cleanUsername,
+      teacher: { ...newTeacher },
+      teacherApplication: { ...newApp },
       timestamp: Date.now()
     };
-    fetch("https://ntfy.sh/cmss_org_cloud_sync_v1_secure/publish", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(ntfyPayload)
-    }).catch((err) => {
-      console.warn("[ntfy Bus] Göndərilmə gecikməsi:", err);
-    });
+    if (typeof window.publishCloudSyncEvent === "function") {
+      window.publishCloudSyncEvent(teacherCloudPayload);
+    } else {
+      fetch("https://ntfy.sh/cmss_org_cloud_sync_v1_secure", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        body: JSON.stringify(teacherCloudPayload),
+        keepalive: true
+      }).catch(() => {});
+    }
   } catch (e) {}
 
   // Send real-time notification to Suleyman Hajizadeh via FormSubmit API (Primary + CC)
   const emailPayload = {
+    "Təşkilat / Platforma": "CarboxMol Scientific Society (CMSS) — https://cmss-org.github.io/",
     "Müraciət Növü": "Müəllim / Akademik Mentor Qeydiyyatı",
     "Ad, Soyad və Elmi Titul": `${sanitizedFullName} (${sanitizedTitle || "Müəllim / Mentor"})`,
     "Universitet / Təşkilat": university,
@@ -1559,18 +1561,18 @@ async function handleTeacherRegistration(e) {
     "Rəsmi E-poçt Ünvanı": email,
     "Əlaqə Nömrəsi (WhatsApp)": phone || "Qeyd edilməyib",
     "Təyin Edilmiş Login (@username)": "@" + cleanUsername,
-    "Təyin Edilmiş Şifrə (Klub Sədrinə Açıq)": password,
+    "Təyin Edilmiş Şifrə (CMSS Sədrinə Açıq)": password,
     "İxtisası və Tədqiqat Sahəsi": specArray.length ? specArray.join(", ") : "Bioinformatika",
     "ORCID ID / Elmi Link": orcid || "Qeyd edilməyib",
     "Qısa Bioqrafiya və Dəstək Planı": sanitizedBio || "Qeyd edilməyib",
-    "Status": "Gözləyir (Klub Sədrinin Təsdiqi Tələb Olunur)",
+    "Status": "Gözləyir (CMSS Sədrinin Təsdiqi Tələb Olunur)",
     "Müraciət Tarixi": new Date().toLocaleString("az-AZ"),
-    "_subject": `🎓 Yeni CarboxMol Müəllim/Mentor Qeydiyyatı: ${sanitizedFullName} (@${cleanUsername})`,
+    "_subject": `🎓 Yeni CarboxMol Scientific Society (CMSS) Müəllim/Mentor Qeydiyyatı: ${sanitizedFullName} (@${cleanUsername})`,
     "_template": "table",
     "_captcha": "false",
     "_replyto": email,
     "_cc": "suleyman.hacizade1@gmail.com",
-    "_autoresponse": `Hörmətli ${sanitizedFullName},\n\nCarboxMol Scientific Society (CMSS)-ə müəllim/akademik mentor qeydiyyat müraciətiniz uğurla qeydə alındı.\n\nTəhlükəsizlik və nizamnamə qaydalarına əsasən, hesabınız Klub Sədri Süleyman Hacızadə tərəfindən Sədr panelindən təsdiqləndikdən sonra Müəllim Kabinetiniz aktivləşəcəkdir.\n\nİstifadəçi adınız: @${cleanUsername}\n\nKlubumuza göstərdiyiniz maraq və elmi dəstək üçün təşəkkür edirik!\n\nHörmətlə,\nCarboxMol Scientific Society (CMSS) Rəhbərliyi`
+    "_autoresponse": `Hörmətli ${sanitizedFullName},\n\nCarboxMol Scientific Society (CMSS)-ə müəllim/akademik mentor qeydiyyat müraciətiniz uğurla qeydə alındı.\n\nTəhlükəsizlik və nizamnamə qaydalarına əsasən, hesabınız CarboxMol Scientific Society (CMSS) Sədri Süleyman Hacızadə tərəfindən Sədr panelindən təsdiqləndikdən sonra Müəllim Kabinetiniz aktivləşəcəkdir.\n\nİstifadəçi adınız: @${cleanUsername}\nPortal: https://cmss-org.github.io/\n\nElmi cəmiyyətimizə göstərdiyiniz maraq və dəstək üçün təşəkkür edirik!\n\nHörmətlə,\nCarboxMol Scientific Society (CMSS) Rəhbərliyi`
   };
 
   let sentOnline = false;
@@ -3372,7 +3374,7 @@ const RegistrationVideoGuide = {
       narration: "Dördüncü addım: Təsdiq və göndərmə. Tədqiqat maraqlarınızı seçərək müraciəti tamamlayın və göndərin.",
       mockFields: [
         { label: "Tədqiqat Marağı", value: "AlphaFold ilə Zülal Dizaynı & RNA-Seq" },
-        { label: "İllik Hədəf", value: "WCU Hakaton komandasına qoşulmaq" },
+        { label: "İllik Hədəf", value: "CMSS Hakaton komandasına qoşulmaq" },
         { label: "Status", value: "✅ Hazırdır: Sədrə yönləndirilir!" }
       ]
     }
@@ -4454,13 +4456,14 @@ function initApplicationForm() {
 
     // Send Real-time notification to Suleyman Hajizadeh via FormSubmit API (Primary + CC)
     const emailPayload = {
-      "Müraciət Növü": isTeacherRole ? "Müəllim / Akademik Mentor Qeydiyyatı" : "Tələbə Üzvlük Qeydiyyatı",
+      "Təşkilat / Platforma": "CarboxMol Scientific Society (CMSS) — https://cmss-org.github.io/",
+      "Müraciət Növü": isTeacherRole ? "Müəllim / Akademik Mentor Qeydiyyatı" : "Tələbə / Tədqiqatçı Üzvlük Qeydiyyatı",
       "Ad, Soyad və Ata Adı": fullName + (patronymic ? ` (${patronymic})` : ""),
       "E-poçt Ünvanı": email,
       "Tələbə E-poçtu": email,
       "Əlaqə Nömrəsi (WhatsApp)": phone,
       "Təyin Edilmiş Login (@username)": "@" + rawUsername,
-      "Təyin Edilmiş Şifrə (Klub Sədrinə Açıq)": rawPassword,
+      "Təyin Edilmiş Şifrə (CMSS Sədrinə Açıq)": rawPassword,
       "Profil (LinkedIn/GitHub)": profileUrl || "Qeyd edilməyib",
       "Fakültə və İxtisas": `${faculty} - ${major} (${course})`,
       "Tədris Dili və ÜÖMG": `${studyLang} | GPA: ${gpa || "Qeyd edilməyib"}`,
@@ -4470,11 +4473,13 @@ function initApplicationForm() {
       "Bioloji Baza Biliyi": bioKnowledge,
       "Əməliyyat Sistemi": osType,
       "Maraqlandığı Tədqiqat İstiqamətləri": tracks.length ? tracks.join(", ") : "Ümumi Bioinformatika",
-      "Klubda Maraqlandığı Rol": isTeacherRole ? (teacherTitle || "Akademik Mentor / Müəllim") : roleInterest,
+      "CMSS-də Maraqlandığı Rol": isTeacherRole ? (teacherTitle || "Akademik Mentor / Müəllim") : roleInterest,
       "Həftəlik Ayıra Biləcəyi Vaxt": weeklyTime,
       "Motivasiya Məktubu": motivation,
       "1 İllik Şəxsi Hədəf": yearGoal || "Qeyd edilməyib",
-      "_subject": isTeacherRole ? `🎓 Yeni CarboxMol Müəllim/Mentor Qeydiyyatı: ${fullName} (@${rawUsername})` : `🧬 Yeni CarboxMol Scientific Society (CMSS) Üzvlüyü: ${fullName} (@${rawUsername})`,
+      "_subject": isTeacherRole
+        ? `🎓 Yeni CarboxMol Scientific Society (CMSS) Müəllim/Mentor Qeydiyyatı: ${fullName} (@${rawUsername})`
+        : `🧬 Yeni CarboxMol Scientific Society (CMSS) Üzvlüyü: ${fullName} (@${rawUsername})`,
       "_template": "table",
       "_captcha": "false",
       "_replyto": email,

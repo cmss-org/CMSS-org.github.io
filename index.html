@@ -403,7 +403,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=20261129_cmss_v3" />
+  <link rel="stylesheet" href="css/style.css?v=20261129_cmss_v301" />
   <!-- Auto-redirect from old domain/vercel only (never on official domain or localhost) -->
   <script>
       (function () {
@@ -2070,32 +2070,32 @@
             Layihələr</h2>
           <p class="text-xs sm:text-sm text-slate-400 mt-2">
             R/Bioconductor paketləri (DESeq2, GenomicRanges, Biostrings, clusterProfiler), canlı R icrası və CarboxMol
-            Bioinformatika Klubunun dərc edilmiş elmi layihələri.
+            Scientific Society (CMSS)-in dərc edilmiş elmi layihələri.
           </p>
         </div>
 
-        <!-- Mode Switcher Tabs (Bioconductor, Projects, 3D Structural Tools, SeqAnalyzer) -->
+        <!-- Mode Switcher Tabs (Bioconductor, Projects, 3D Structural Tools, SeqAnalyzer, OpenKBC) -->
         <div
           class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900 border border-slate-800 shrink-0 flex-wrap">
-          <button id="biotoolsTabBtn_bioc" onclick="BioconductorEngine.switchTab('bioc')"
-            class="px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-teal-500 text-slate-950 shadow-lg">
+          <button id="biotoolsTabBtn_bioc" data-active="true" onclick="BioconductorEngine.switchTab('bioc')"
+            class="biotools-tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-teal-500 text-slate-950 shadow-lg">
             <i class="fa-solid fa-code-compare"></i> Bioconductor Hub
           </button>
-          <button id="biotoolsTabBtn_projects" onclick="BioconductorEngine.switchTab('projects')"
-            class="px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-slate-900 text-slate-300 hover:text-white">
+          <button id="biotoolsTabBtn_projects" data-active="false" onclick="BioconductorEngine.switchTab('projects')"
+            class="biotools-tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-slate-900 text-slate-300 hover:text-white">
             <i class="fa-solid fa-diagram-project"></i> Dərc Edilmiş Layihələr
           </button>
-          <button id="biotoolsTabBtn_structural" onclick="BioconductorEngine.switchTab('structural')"
-            class="px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-slate-900 text-slate-300 hover:text-white">
-            <i class="fa-solid fa-cube"></i> 3D Struktur Alətləri (Carbox & CarboxMol)
+          <button id="biotoolsTabBtn_structural" data-active="false" onclick="BioconductorEngine.switchTab('structural')"
+            class="biotools-tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-slate-900 text-slate-300 hover:text-white">
+            <i class="fa-solid fa-cube"></i> 3D Struktur Alətləri (Carbox &amp; CarboxMol)
           </button>
-          <button id="biotoolsTabBtn_seq" onclick="BioconductorEngine.switchTab('seq')"
-            class="px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-slate-900 text-slate-300 hover:text-white">
+          <button id="biotoolsTabBtn_seq" data-active="false" onclick="BioconductorEngine.switchTab('seq')"
+            class="biotools-tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-slate-900 text-slate-300 hover:text-white">
             <i class="fa-solid fa-dna"></i> SeqAnalyzer (DNT)
           </button>
-          <button id="biotoolsTabBtn_zscore" onclick="BioconductorEngine.switchTab('zscore')"
-            class="px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-slate-900 text-slate-300 hover:text-white">
-            <i class="fa-solid fa-chart-line text-teal-400"></i> OpenKBC Z-Balı & Multi-Omiks
+          <button id="biotoolsTabBtn_zscore" data-active="false" onclick="BioconductorEngine.switchTab('zscore')"
+            class="biotools-tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-slate-900 text-slate-300 hover:text-white">
+            <i class="fa-solid fa-chart-line text-teal-400"></i> OpenKBC Z-Balı &amp; Multi-Omiks
           </button>
         </div>
       </div>
@@ -2144,7 +2144,7 @@
             <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3">
               <div class="flex items-center justify-between">
                 <label class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                  <i class="fa-solid fa-list-check text-teal-400"></i> Hazır Elmi Boru Kəmərləri (Promoy Run Etmək
+                  <i class="fa-solid fa-list-check text-teal-400"></i> Hazır Elmi Boru Kəmərləri (Birbaşa İcra Etmək
                   Üçün):
                 </label>
                 <span class="text-[10px] text-teal-300 font-mono">4 R Pipeline</span>
@@ -2241,11 +2241,11 @@ Seçilmiş pipeline: DESeq2
               <div class="flex items-center gap-2">
                 <span
                   class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-certificate text-emerald-400"></i> Rəsmi Klub Kataloqu
+                  <i class="fa-solid fa-certificate text-emerald-400"></i> Rəsmi CMSS Kataloqu
                 </span>
                 <span class="text-xs text-slate-400">Açıq Mənbəli Hesablama Alətləri</span>
               </div>
-              <h3 class="text-xl sm:text-3xl font-black text-white">Klubun Dərc Edilmiş Elmi Layihələri və Alətləri</h3>
+              <h3 class="text-xl sm:text-3xl font-black text-white">CarboxMol Scientific Society (CMSS) Elmi Layihələri və Alətləri</h3>
               <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
                 CarboxMol Scientific Society (CMSS)-in üzvləri və tədqiqatçıları tərəfindən hazırlanmış rəsmi bioinformatika
                 layihələri, Bioconductor boru kəmərləri və hesablama alətləri burada dərc olunur və canlı icra edilir.
@@ -2292,13 +2292,13 @@ Seçilmiş pipeline: DESeq2
                 <i class="fa-solid fa-cube"></i> Tədris Ediləcək 3D Struktur Analiz & Modelləşdirmə Proqramları
               </span>
               <h3 class="text-xl sm:text-2xl font-black text-white mt-1">Struktur Biologiyası Proqram Təminatları və
-                Klubun Yerli Alətləri</h3>
+                CMSS-in Yerli Alətləri</h3>
               <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl">
                 CarboxMol Scientific Society (CMSS)-in illik sillabusunda və praktiki laboratoriya dərslərində həm beynəlxalq
                 standartlara malik vizuallaşdırıcılar (<span class="text-teal-300 font-semibold">PyMOL</span>, <span
                   class="text-teal-300 font-semibold">UCSF ChimeraX</span>, <span
                   class="text-teal-300 font-semibold">Coot</span>, <span
-                  class="text-teal-300 font-semibold">GemmiMol</span>), həm də klubumuzun yerli inkişaf etdirdiyi <span
+                  class="text-teal-300 font-semibold">GemmiMol</span>), həm də CMSS-in açıq mənbəli olaraq inkişaf etdirdiyi <span
                   class="text-cyan-300 font-bold">Carbox</span> və <span
                   class="text-cyan-300 font-bold">CarboxMol</span> proqramları tələbələrə canlı tədris ediləcəkdir.
               </p>
@@ -3655,7 +3655,7 @@ Seçilmiş pipeline: DESeq2
                 class="px-5 py-2.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 border border-teal-500/40 font-bold text-xs flex items-center gap-2 transition">
                 <i class="fa-solid fa-user-plus text-teal-300"></i> <span data-i18n="ann_btn_join_trainings">Kluba Üzv Ol (Təlimlərə Qoşul)</span>
               </button>
-              <a href="mailto:suleyman.hacizade.232bioing@wcu.edu.az,suleyman.hacizade1@gmail.com?subject=CarboxMol%20Bioinformatika%20Klubu"
+              <a href="mailto:suleyman.hacizade.232bioing@wcu.edu.az,suleyman.hacizade1@gmail.com?subject=CarboxMol%20Scientific%20Society%20(CMSS)"
                 class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-bold text-xs flex items-center gap-2 transition">
                 <i class="fa-solid fa-envelope text-cyan-400"></i> <span data-i18n="ann_btn_email">E-poçtla Əlaqə</span>
               </a>
@@ -3824,17 +3824,17 @@ Seçilmiş pipeline: DESeq2
           <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
             Canlı Video Dərslər, Ekran Paylaşımı və Dərslərin Yazılması (REC)
           </h2>
-          <p class="text-xs sm:text-sm text-slate-400 max-w-3xl leading-relaxed">
-            Qərbi Kaspi Universiteti Bioinformatika Klubu adı altında interaktiv online görüşlər, mühazirələr və seminar
-            otaqları. Canlı dərsləri və ya audio podcastları birbaşa brauzerdən yüksək keyfiyyətlə yazın (Record) və
-            yaddaşda saxlayın.
+          <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
+            <strong>CarboxMol Scientific Society (CMSS)</strong> platforması üzərindən interaktiv onlayn görüşlər, mühazirələr və seminar
+            otaqları. Canlı dərsləri və ya audio podkastları birbaşa brauzerdən yüksək keyfiyyətlə yazın (Record) və
+            lokal IndexedDB arxivində saxlayın.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button onclick="BioMeetEngine.openScheduleModal(true)"
             class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-extrabold text-xs flex items-center gap-2 shadow-lg transition transform active:scale-95">
-            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> <span>🔴 İndi Canlı Dərs Başlat</span>
+            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> <span>İndi Canlı Dərs Başlat</span>
           </button>
           <button onclick="BioMeetEngine.openScheduleModal(false)"
             class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-2 shadow-lg transition transform active:scale-95">
@@ -3871,11 +3871,11 @@ Seçilmiş pipeline: DESeq2
             <div class="flex items-center gap-2 shrink-0">
               <span id="liveMeetingsCountBadge"
                 class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> 1 Canlı
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> 0 Canlı
               </span>
               <span id="schedMeetingsCountBadge"
                 class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-xs font-bold">
-                2 Planlaşdırılmış
+                0 Planlaşdırılmış
               </span>
             </div>
           </div>
@@ -3929,7 +3929,7 @@ Seçilmiş pipeline: DESeq2
             <h4 id="activeRoomTitle" class="text-base font-extrabold text-white">Ümumi Elmi Mühazirə Zalı</h4>
             <div
               class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 font-mono text-[11px] text-teal-300 flex items-center justify-between gap-2">
-              <span id="activeRoomCode" class="truncate">CarboxMol_Bioinformatics_Club_General_Lecture</span>
+              <span id="activeRoomCode" class="truncate">CMSS_General_Lecture</span>
               <button onclick="BioMeetEngine.copyRoomLink()" class="text-slate-400 hover:text-teal-300 p-1"
                 title="Kopyala">
                 <i class="fa-regular fa-copy"></i>
@@ -4215,7 +4215,7 @@ Seçilmiş pipeline: DESeq2
                 <span class="text-xs text-slate-400 flex items-center gap-1.5">
                   <i class="fa-solid fa-file-video text-teal-400"></i> Format: WebM Yüksək Sıxılma (Vokal & Video)
                 </span>
-                <a id="btnDownloadRecording" href="#" download="CarboxMol_Bioinformatics_Club_Lecture.webm"
+                <a id="btnDownloadRecording" href="#" download="CMSS_Scientific_Society_Lecture.webm"
                   class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-2 shadow-lg transition transform hover:scale-105">
                   <i class="fa-solid fa-download"></i> <span>Faylı Yüklə (.webm)</span>
                 </a>
@@ -4286,7 +4286,7 @@ Seçilmiş pipeline: DESeq2
             <div class="flex items-center gap-2 shrink-0">
               <span id="recordingsCountBadge"
                 class="px-3.5 py-1.5 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/40 text-xs font-bold font-mono">
-                3 Qeyd
+                0 Qeyd
               </span>
             </div>
           </div>
@@ -5776,7 +5776,7 @@ Seçilmiş pipeline: DESeq2
               <span>Müəllim-Tələbə Akademik Nəzarət və Supervizor Paneli</span>
             </h3>
             <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed max-w-3xl">
-              Klubun 4 akademik mentoru və 65 təsdiqlənmiş tələbəsi arasındakı tapşırıq axını, təhvil verilmiş laboratoriya həlləri, mentor rəyləri və sədr supervizor təsdiqi.
+              CarboxMol Scientific Society (CMSS)-in akademik mentorları və təsdiqlənmiş üzvləri arasındakı tapşırıq axını, təhvil verilmiş laboratoriya həlləri, mentor rəyləri və sədr supervizor təsdiqi.
             </p>
           </div>
 
@@ -6045,9 +6045,9 @@ Seçilmiş pipeline: DESeq2
           <span class="text-xs font-bold text-teal-400 uppercase tracking-widest">Rəsmi Onlayn Qeydiyyat</span>
           <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">CarboxMol Scientific Society (CMSS)-ə Üzvlük
             Qeydiyyatı</h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-2 max-w-2xl">
-            Biologiya, biotexnologiya və ya İT sahəsində təhsil almağınızdan asılı olmayaraq, klubumuz hər bir maraqlı
-            tələbə üçün açıqdır. Onlayn formu dolduraraq fərdi inkişaf və layihə komandalarına qoşulun!
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 max-w-2xl">
+            Biologiya, biotexnologiya və ya İT sahəsində təhsil almağınızdan asılı olmayaraq, <strong>CarboxMol Scientific Society (CMSS)</strong> hər bir maraqlı
+            tələbə, magistrant, doktorant və tədqiqatçı üçün açıqdır. Onlayn formu dolduraraq fərdi inkişaf və elmi layihə komandalarına qoşulun!
           </p>
         </div>
 
@@ -6082,7 +6082,7 @@ Seçilmiş pipeline: DESeq2
                 <i class="fa-solid fa-gauge-high text-[10px]"></i> 360p Eko-Format
               </span>
             </div>
-            <h3 class="text-base sm:text-lg font-bold text-white">Kluba Necə Qeydiyyatdan Keçmək Olar?</h3>
+            <h3 class="text-base sm:text-lg font-bold text-white">CarboxMol Scientific Society (CMSS)-ə Necə Qeydiyyatdan Keçmək Olar?</h3>
             <p class="text-xs text-slate-300 mt-0.5">
               Qeydiyyatı tez və düzgün tamamlamaq üçün bu 36 saniyəlik səsli interaktiv video bələdçini izləyin.
             </p>
@@ -6189,7 +6189,7 @@ Seçilmiş pipeline: DESeq2
                 <i class="fa-solid fa-user-gear mr-1 text-teal-400"></i> Müraciət Kateqoriyası *
               </span>
               <p class="text-xs text-slate-300 mt-0.5">
-                Kluba tələbə üzv və ya elmi-akademik müəllim / mentor kimi qoşulmaq istədiyinizi seçin:
+                CarboxMol Scientific Society (CMSS)-ə tələbə/tədqiqatçı üzv və ya elmi-akademik müəllim / mentor kimi qoşulmaq istədiyinizi seçin:
               </p>
             </div>
             <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 shrink-0">
@@ -6679,11 +6679,11 @@ Seçilmiş pipeline: DESeq2
           <div class="space-y-4">
             <h4
               class="text-sm font-bold uppercase tracking-wider text-teal-400 pb-2 border-b border-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-users-gear text-teal-400"></i> 5. Klubda İştirak Statusu və Vaxt
+              <i class="fa-solid fa-users-gear text-teal-400"></i> 5. CarboxMol Scientific Society (CMSS)-də İştirak Statusu və Vaxt
             </h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Klubda hansı statusda yer almaq
+                <label class="block text-xs font-medium text-slate-300 mb-1">CarboxMol Scientific Society (CMSS)-də hansı statusda yer almaq
                   istərdiniz?: *</label>
                 <select id="appRoleInterest"
                   class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-teal-500 text-xs">
@@ -6774,8 +6774,8 @@ Seçilmiş pipeline: DESeq2
               <input type="checkbox" id="appPledgeCheck" required checked
                 class="mt-0.5 text-teal-500 rounded focus:ring-teal-500" />
               <span>
-                Qərbi Kaspi Universitetinin daxili intizam qaydalarına, Klubun daxili qaydalarına və akademik dürüstlük
-                prinsiplərinə sadiq qalacağımı, klub komandasında qarşılıqlı hörmət və elmi etika mühitini qoruyacağımı
+                CarboxMol Scientific Society (CMSS)-in əsasnaməsinə, daxili qaydalarına və akademik dürüstlük
+                prinsiplərinə sadiq qalacağımı, elmi cəmiyyətimizdə qarşılıqlı hörmət və elmi etika mühitini qoruyacağımı
                 təsdiq edirəm. *
               </span>
             </label>
@@ -7209,12 +7209,13 @@ Seçilmiş pipeline: DESeq2
         <h3 class="text-xl font-bold text-white">Müraciətiniz Qəbul Edildi!</h3>
         <div
           class="inline-flex items-center gap-1.5 px-3 py-1 mt-2 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-xs">
-          <i class="fa-solid fa-clock"></i> Status: Gözləyir (Klub Sədrinin Təsdiqi Gözlənilir)
+          <i class="fa-solid fa-clock"></i> Status: Gözləyir (CMSS Sədrinin Təsdiqi Gözlənilir)
         </div>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed">
-        Hörmətli <span id="successApplicantName" class="font-bold text-teal-300"></span>, müraciətiniz sistemə qeyd
-        edildi və Klub Sədri <strong>Süleyman Hacızadənin</strong> nəzərinə göndərildi. Təhlükəsizlik qaydalarına
+        Hörmətli <span id="successApplicantName" class="font-bold text-teal-300"></span>, müraciətiniz
+        <strong>CarboxMol Scientific Society (CMSS)</strong> sisteminə qeyd edildi və Sədr
+        <strong>Süleyman Hacızadənin</strong> nəzərinə göndərildi. Təhlükəsizlik qaydalarına
         əsasən, müraciətiniz Sədr tərəfindən təsdiq edildikdən sonra daxil ola biləcəksiniz.
       </p>
 
@@ -7304,7 +7305,7 @@ Seçilmiş pipeline: DESeq2
             <i class="fa-solid fa-cloud-arrow-up"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-white">Yeni Klub Layihəsi Dərc Et</h3>
+            <h3 class="text-base font-extrabold text-white">Yeni CMSS Elmi Layihəsi Dərc Et</h3>
             <p class="text-xs text-teal-300/80">Bio-Alətlər & Bioconductor Platformasında Paylaş</p>
           </div>
         </div>
@@ -7645,7 +7646,7 @@ Seçilmiş pipeline: DESeq2
           <i class="fa-solid fa-circle-exclamation text-amber-400 mt-0.5 shrink-0"></i>
           <div>
             <strong>Təhlükəsizlik Qaydası:</strong> Müəllim paneli qeydiyyatınız sistemə daxil edildikdən sonra
-            <strong>Klub Sədri Süleyman Hacızadə</strong> tərəfindən Sədr panelindən rəsmi olaraq yoxlanılıb
+            <strong>CarboxMol Scientific Society (CMSS) Sədri Süleyman Hacızadə</strong> tərəfindən Sədr panelindən rəsmi olaraq yoxlanılıb
             təsdiqlənəcək. Yalnız təsdiq edildikdən sonra paneliniz aktivləşəcəkdir.
           </div>
         </div>
@@ -7733,7 +7734,7 @@ Seçilmiş pipeline: DESeq2
         </div>
 
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Qısa Elmi Bioqrafiya və Klub Tələbələrinə Dəstək
+          <label class="block text-slate-300 font-semibold mb-1">Qısa Elmi Bioqrafiya və CMSS Üzvlərinə Dəstək
             Planı</label>
           <textarea id="tRegBio" rows="2"
             placeholder="Bioinformatika sahəsində elmi-pedaqoji təcrübəniz və tələbələrə istiqamət verəcəyiniz mövzular barədə qısa məlumat..."
@@ -10082,12 +10083,12 @@ Seçilmiş pipeline: DESeq2
                 class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-teal-500 text-xs text-white outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Klubdakı Rolunuz</label>
+              <label class="block text-xs font-bold text-slate-300 mb-1">CMSS-dəki Rolunuz</label>
               <select id="schedHostRole"
                 class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-teal-500 text-xs text-white outline-none">
-                <option value="Klub Sədri">Klub Sədri</option>
+                <option value="CMSS Sədri">CMSS Sədri</option>
                 <option value="Müəllim / Mentor">Müəllim / Mentor</option>
-                <option value="Klub Üzvü">Klub Üzvü</option>
+                <option value="CMSS Üzvü">CMSS Üzvü</option>
                 <option value="Tələbə Tədqiqatçı">Tələbə Tədqiqatçı</option>
               </select>
             </div>
@@ -10287,26 +10288,26 @@ Seçilmiş pipeline: DESeq2
     </div>
 
     <!-- Application Scripts -->
-    <script src="js/data.js?v=20261129_cmss_v3"></script>
-    <script src="js/db.js?v=20261129_cmss_v3"></script>
-    <script src="js/security.js?v=20261129_cmss_v3"></script>
-    <script src="js/doc-contents.js?v=20261129_cmss_v3"></script>
-    <script src="js/bio-tools.js?v=20261129_cmss_v3"></script>
-    <script src="js/bioconductor.js?v=20261129_cmss_v3"></script>
-    <script src="js/collaborators.js?v=20261129_cmss_v3"></script>
-    <script src="js/biomeet.js?v=20261129_cmss_v3"></script>
+    <script src="js/data.js?v=20261129_cmss_v301"></script>
+    <script src="js/db.js?v=20261129_cmss_v301"></script>
+    <script src="js/security.js?v=20261129_cmss_v301"></script>
+    <script src="js/doc-contents.js?v=20261129_cmss_v301"></script>
+    <script src="js/bio-tools.js?v=20261129_cmss_v301"></script>
+    <script src="js/bioconductor.js?v=20261129_cmss_v301"></script>
+    <script src="js/collaborators.js?v=20261129_cmss_v301"></script>
+    <script src="js/biomeet.js?v=20261129_cmss_v301"></script>
     <!-- 3Dmol.js Real Biomolecular WebGL Engine & CarboxMol Studio -->
-    <script src="js/3Dmol-min.js?v=20261129_cmss_v3"></script>
-    <script src="js/mol-viewer.js?v=20261129_cmss_v3"></script>
-    <script src="js/president.js?v=20261129_cmss_v3"></script>
-    <script src="js/members.js?v=20261129_cmss_v3"></script>
-    <script src="js/teacher.js?v=20261129_cmss_v3"></script>
-    <script src="js/pwa.js?v=20261129_cmss_v3"></script>
-    <script src="js/i18n.js?v=20261129_cmss_v3"></script>
-    <script src="js/bio-analysis.js?v=20261129_cmss_v3"></script>
-    <script src="js/resources.js?v=20261129_cmss_v3"></script>
-    <script src="js/seo-responsive-engine.js?v=20261129_cmss_v3"></script>
-    <script src="js/app.js?v=20261129_cmss_v3"></script>
+    <script src="js/3Dmol-min.js?v=20261129_cmss_v301"></script>
+    <script src="js/mol-viewer.js?v=20261129_cmss_v301"></script>
+    <script src="js/president.js?v=20261129_cmss_v301"></script>
+    <script src="js/members.js?v=20261129_cmss_v301"></script>
+    <script src="js/teacher.js?v=20261129_cmss_v301"></script>
+    <script src="js/pwa.js?v=20261129_cmss_v301"></script>
+    <script src="js/i18n.js?v=20261129_cmss_v301"></script>
+    <script src="js/bio-analysis.js?v=20261129_cmss_v301"></script>
+    <script src="js/resources.js?v=20261129_cmss_v301"></script>
+    <script src="js/seo-responsive-engine.js?v=20261129_cmss_v301"></script>
+    <script src="js/app.js?v=20261129_cmss_v301"></script>
 </body>
 
 </html>

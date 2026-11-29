@@ -1909,6 +1909,27 @@ details.portal-accordion .portal-accordion-body {
   }
 }
 
+/* Deterministic Active Tab Highlight for Bio-Tools Switcher */
+.biotools-tab-btn[data-active="true"] {
+  background-color: #14b8a6 !important;
+  color: #020617 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 20px -6px rgba(20, 184, 166, 0.55) !important;
+}
+.biotools-tab-btn[data-active="true"] i {
+  color: #020617 !important;
+}
+.biotools-tab-btn[data-active="false"] {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  color: #cbd5e1 !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+.biotools-tab-btn[data-active="false"]:hover {
+  color: #ffffff !important;
+  background-color: rgba(30, 41, 59, 0.92) !important;
+}
+
 
 
 

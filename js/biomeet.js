@@ -5,15 +5,15 @@ const BIOMEET_ROOMS = [
   {
     id: "general-lecture",
     name: "Ümumi Elmi Mühazirə Zalı",
-    code: "CarboxMol_Bioinformatics_Club_General_Lecture",
-    description: "Klubun həftəlik elmi mühazirələri, açılış dərsləri və ümumi tələbə görüşləri.",
+    code: "CMSS_General_Lecture",
+    description: "CarboxMol Scientific Society (CMSS)-in həftəlik elmi mühazirələri, açılış dərsləri və ümumi görüşləri.",
     badge: "Əsas Zal",
     badgeColor: "bg-teal-500/20 text-teal-300 border-teal-500/30"
   },
   {
     id: "bioc-lab",
     name: "Bioconductor & Kodlaşdırma Laboratoriyası",
-    code: "CarboxMol_Bioinformatics_Club_Bioc_Lab",
+    code: "CMSS_Bioc_Lab",
     description: "R, Python, Bash, NGS və AlphaFold üzrə praktiki kompüter laboratoriyası və canlı kod paylaşımı.",
     badge: "Praktiki Kod",
     badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
@@ -21,7 +21,7 @@ const BIOMEET_ROOMS = [
   {
     id: "guest-seminars",
     name: "Beynəlxalq Alimlər & Qonaq Seminarı",
-    code: "CarboxMol_Bioinformatics_Club_Guest_Seminars",
+    code: "CMSS_Guest_Seminars",
     description: "Dünya şöhrətli alimlər (Prof. Qərib Mürşüdov və s.) ilə onlayn elmi müzakirələr və ustad dərsləri.",
     badge: "Xüsusi Zal",
     badgeColor: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"
@@ -29,7 +29,7 @@ const BIOMEET_ROOMS = [
   {
     id: "journal-club",
     name: "Journal Club & Elmi Debat Otağı",
-    code: "CarboxMol_Bioinformatics_Club_Journal_Club",
+    code: "CMSS_Journal_Club",
     description: "Nature, Cell, Science jurnallarındakı ən son bioinformatika məqalələrinin müzakirəsi.",
     badge: "Elmi Debat",
     badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/30"
@@ -304,7 +304,7 @@ const BioMeetEngine = {
 
     if (typeof isPresidentLoggedIn === "function" && isPresidentLoggedIn()) {
       if (hostNameInput) hostNameInput.value = "Süleyman Hacızadə";
-      if (hostRoleSelect) hostRoleSelect.value = "Klub Sədri";
+      if (hostRoleSelect) hostRoleSelect.value = "CMSS Sədri";
     } else if (typeof isTeacherLoggedIn === "function" && isTeacherLoggedIn()) {
       const teacher = typeof getActiveTeacher === "function" ? getActiveTeacher() : null;
       if (hostNameInput) hostNameInput.value = teacher ? teacher.fullName : "Akademik Mentor";
@@ -312,7 +312,7 @@ const BioMeetEngine = {
     } else if (typeof getActiveMember === "function" && getActiveMember()) {
       const member = getActiveMember();
       if (hostNameInput) hostNameInput.value = member.fullName;
-      if (hostRoleSelect) hostRoleSelect.value = "Klub Üzvü";
+      if (hostRoleSelect) hostRoleSelect.value = "CMSS Üzvü";
     }
 
     // Default Date & Time
@@ -380,7 +380,7 @@ const BioMeetEngine = {
       title: title,
       room: selectedRoom.name,
       roomId: selectedRoom.id,
-      meetingCode: `WCU-BIO-${codeSuffix}`,
+      meetingCode: `CMSS-${codeSuffix}`,
       hostName: hostName,
       hostRole: hostRole || "Klub Üzvü",
       hostBadge: hostRole || "Üzv",
@@ -612,15 +612,14 @@ const BioMeetEngine = {
       videoEl.src = url;
       if (downloadBtn) {
         downloadBtn.href = url;
-        downloadBtn.download = `CarboxMol_Bioinformatics_Club_${rec.roomId}_${rec.id}.webm`;
+        downloadBtn.download = `CMSS_${rec.roomId}_${rec.id}.webm`;
+        downloadBtn.onclick = null;
       }
     } else {
-      // Fallback demo sample video/audio
-      videoEl.src = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
-      if (downloadBtn) {
-        downloadBtn.href = "#";
-        downloadBtn.onclick = () => showToast("Bu arxiv qeydi ilkin nümayiş bazasındadır.", "info");
-      }
+      videoEl.removeAttribute("src");
+      videoEl.load();
+      showToast("Bu qeydin media faylı yalnız onu yazan cihazın lokal IndexedDB bazasında saxlanılır.", "warning");
+      return;
     }
 
     if (audioBanner) {
@@ -655,13 +654,13 @@ const BioMeetEngine = {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `CarboxMol_Bioinformatics_Club_${rec.roomId}_${rec.id}.webm`;
+      a.download = `CMSS_${rec.roomId}_${rec.id}.webm`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       showToast(`"${rec.title}" uğurla kompüterinizə endirildi!`, "success");
     } else {
-      showToast(`Qeyd bazadan oxunur... Yükləmə linki yaradıldı.`, "info");
+      showToast("Bu qeydin media faylı bu cihazın lokal yaddaşında tapılmadı.", "warning");
     }
   },
 
@@ -778,7 +777,9 @@ const BioMeetEngine = {
       if (btn) {
         btn.classList.toggle("bg-rose-600", this.isVideoMuted);
         btn.classList.toggle("bg-slate-800", !this.isVideoMuted);
-        btn.innerHTML = this.isVideoMuted ? '<i class="fa-solid fa-video-slash text-white"></i>' : '<i class="fa-solid fa-video text-teal-400"></i>';
+        btn.innerHTML = this.isVideoMuted
+          ? '<i class="fa-solid fa-video-slash text-white"></i> <span>Kamera</span>'
+          : '<i class="fa-solid fa-video text-teal-400"></i> <span>Kamera</span>';
       }
       showToast(this.isVideoMuted ? "Kamera söndürüldü" : "Kamera yandırıldı", "info");
       this.updateLocalParticipantUI();
@@ -803,7 +804,9 @@ const BioMeetEngine = {
       if (btn) {
         btn.classList.toggle("bg-rose-600", this.isAudioMuted);
         btn.classList.toggle("bg-slate-800", !this.isAudioMuted);
-        btn.innerHTML = this.isAudioMuted ? '<i class="fa-solid fa-microphone-slash text-white"></i>' : '<i class="fa-solid fa-microphone text-teal-400"></i>';
+        btn.innerHTML = this.isAudioMuted
+          ? '<i class="fa-solid fa-microphone-slash text-white"></i> <span>Mikrofon</span>'
+          : '<i class="fa-solid fa-microphone text-teal-400"></i> <span>Mikrofon</span>';
       }
       showToast(this.isAudioMuted ? "Mikrofon səssizləşdirildi" : "Mikrofon aktiv edildi", "info");
       this.updateLocalParticipantUI();
@@ -973,7 +976,7 @@ const BioMeetEngine = {
     const now = new Date();
     const dateStr = `${now.getFullYear()}_${String(now.getMonth() + 1).padStart(2, '0')}_${String(now.getDate()).padStart(2, '0')}`;
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const filename = `CarboxMol_Bioinformatics_Club_${this.currentRoom.id}_${dateStr}.${extension}`;
+    const filename = `CMSS_${this.currentRoom.id}_${dateStr}.${extension}`;
 
     // Format duration
     const hrs = String(Math.floor(this.recordingSeconds / 3600)).padStart(2, "0");
@@ -1132,7 +1135,7 @@ const BioMeetEngine = {
     this.ensureLiveMeetingForRoom(this.currentRoom, "Qrup Konfransı (Video & Audio)");
 
     const roomCode = encodeURIComponent(this.currentRoom.code);
-    frame.src = `https://meet.jit.si/${roomCode}#config.prejoinPageEnabled=false&config.disableDeepLinking=true&interfaceConfig.APP_NAME=WCU+Bioinformatics+Club`;
+    frame.src = `https://meet.jit.si/${roomCode}#config.prejoinPageEnabled=false&config.disableDeepLinking=true&interfaceConfig.APP_NAME=CarboxMol+Scientific+Society+(CMSS)`;
 
     if (localStudioContainer) localStudioContainer.classList.add("hidden");
     iframeContainer.classList.remove("hidden");
@@ -1161,7 +1164,7 @@ const BioMeetEngine = {
 
   openInNewTab() {
     const roomCode = encodeURIComponent(this.currentRoom.code);
-    const jitsiUrl = `https://meet.jit.si/${roomCode}#config.prejoinPageEnabled=false&config.disableDeepLinking=true&interfaceConfig.APP_NAME=WCU+Bioinformatics+Club`;
+    const jitsiUrl = `https://meet.jit.si/${roomCode}#config.prejoinPageEnabled=false&config.disableDeepLinking=true&interfaceConfig.APP_NAME=CarboxMol+Scientific+Society+(CMSS)`;
     window.open(jitsiUrl, "_blank", "noopener,noreferrer");
     showToast(`"${this.currentRoom.name}" yeni pəncərədə açıldı. Kamera və mikrofona icazə verərək birbaşa qoşula bilərsiniz.`, "success");
   },
@@ -1525,7 +1528,7 @@ const BioMeetEngine = {
         title: `${selectedRoom.name} — Canlı Dərs Sessiyası`,
         room: selectedRoom.name,
         roomId: selectedRoom.id,
-        meetingCode: `WCU-BIO-${codeSuffix}`,
+        meetingCode: `CMSS-${codeSuffix}`,
         hostName: hostInfo.hostName,
         hostRole: hostInfo.hostRole,
         hostBadge: hostInfo.hostRole,
@@ -1805,7 +1808,7 @@ const BioMeetEngine = {
 
     try {
       if (typeof BroadcastChannel !== "undefined") {
-        this.signalingChannel = new BroadcastChannel("carboxmol_biomeet_channel_v3");
+        this.signalingChannel = new BroadcastChannel("cmss_biomeet_channel_v4");
         this.signalingChannel.onmessage = (event) => {
           if (event && event.data) {
             this.handleWebRTCSignal(event.data);
@@ -1869,7 +1872,7 @@ const BioMeetEngine = {
     this.activeCloudRoomId = roomId;
     const controller = new AbortController();
     this.cloudStreamAbortController = controller;
-    const url = "https://ntfy.sh/carboxmol_biomeet_v4_" + encodeURIComponent(roomId) + "/json";
+    const url = "https://ntfy.sh/cmss_biomeet_v5_" + encodeURIComponent(roomId) + "/json";
 
     const startStreamReader = async () => {
       try {
@@ -1913,7 +1916,7 @@ const BioMeetEngine = {
 
   sendCloudSignal(msg) {
     const roomId = msg.roomId || this.currentRoom.id;
-    const url = "https://ntfy.sh/carboxmol_biomeet_v4_" + encodeURIComponent(roomId);
+    const url = "https://ntfy.sh/cmss_biomeet_v5_" + encodeURIComponent(roomId);
     fetch(url, {
       method: "POST",
       body: JSON.stringify(msg),
@@ -2652,7 +2655,7 @@ const BioMeetEngine = {
     if (portalRole === "member") {
       const member = typeof getActiveMember === "function" ? getActiveMember() : null;
       if (hostNameInput) hostNameInput.value = member ? member.fullName : "Klub Üzvü";
-      if (hostRoleSelect) hostRoleSelect.value = "Klub Üzvü";
+      if (hostRoleSelect) hostRoleSelect.value = "CMSS Üzvü";
       if (roomIdSelect) roomIdSelect.value = "bioc-lab";
       if (typeSelect) typeSelect.value = "Tələbə Elmi Debatı (Journal Club)";
       if (titleInput && isInstant) titleInput.value = "Tələbə Bioinformatika Qrup Müzakirəsi";
@@ -2665,10 +2668,10 @@ const BioMeetEngine = {
       if (titleInput && isInstant) titleInput.value = "Bioinformatika və Struktur Biologiyası Dərsi";
     } else if (portalRole === "president") {
       if (hostNameInput) hostNameInput.value = "Süleyman Hacızadə";
-      if (hostRoleSelect) hostRoleSelect.value = "Klub Sədri";
+      if (hostRoleSelect) hostRoleSelect.value = "CMSS Sədri";
       if (roomIdSelect) roomIdSelect.value = "general-lecture";
       if (typeSelect) typeSelect.value = "Akademik Mühazirə";
-      if (titleInput && isInstant) titleInput.value = "Klub Sədrinin Ustad Dərsi və Canlı Seminarı";
+      if (titleInput && isInstant) titleInput.value = "CMSS Sədrinin Ustad Dərsi və Canlı Seminarı";
     }
 
     if (titleInput) titleInput.focus();

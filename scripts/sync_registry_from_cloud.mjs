@@ -281,6 +281,20 @@ async function main() {
         }
       }
       processedSet.add(ev.dedupKey);
+    } else if (p.action === "REGISTER_TEACHER" && (p.teacher || p.teacherApplication)) {
+      const tObj = { ...(p.teacher || p.teacherApplication), status: "Gözləyir" };
+      if (!isMisclassifiedStudent(tObj)) {
+        const u = normUser(tObj.username || p.username);
+        const em = normEmail(tObj.email);
+        reg.pendingTeacherApplications = Array.isArray(reg.pendingTeacherApplications) ? reg.pendingTeacherApplications : [];
+        const existsTeacher = reg.teachers.some((t) => t && ((u && normUser(t.username) === u) || (em && normEmail(t.email) === em)));
+        const existsPend = reg.pendingTeacherApplications.some((t) => t && ((u && normUser(t.username) === u) || (em && normEmail(t.email) === em)));
+        if (!existsTeacher && !existsPend) {
+          reg.pendingTeacherApplications.unshift(tObj);
+          appliedCount++;
+        }
+      }
+      processedSet.add(ev.dedupKey);
     } else if (p.action === "UPDATE_STATUS" && p.status) {
       const incApp = p.application || null;
       const incMem = p.member || null;
