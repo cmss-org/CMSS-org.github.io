@@ -1,0 +1,76 @@
+name: Auto-Sync CMSS Permanent Member Registry from Cloud
+
+on:
+  schedule:
+    # Runs automatically every 30 minutes (well inside ntfy.sh's 12h retention window)
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  sync-registry:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sync CMSS cloud approvals and profile updates into permanent registry
+        id: sync
+        run: node scripts/sync_registry_from_cloud.mjs
+
+      - name: Commit and push updated CMSS permanent registry
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name "CMSS Auto-Registry Bot"
+          git config user.email "actions@github.com"
+          git add data/members_registry.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-sync CMSS permanent member registry from cloud ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git pull --rebase origin main
+            git push origin main
+          fi
+
+  deploy-pages:
+    needs: sync-registry
+    if: needs.sync-registry.outputs.changed == 'true'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
