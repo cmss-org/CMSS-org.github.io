@@ -1,8 +1,8 @@
 {
-  "version": "4.0.0",
-  "build": "20261129-cmss-v4-oop-perf",
-  "timestamp": 1795947200000,
+  "version": "4.0.1",
+  "build": "20261129-cmss-carboxmol-logo",
+  "timestamp": 1795954200000,
   "organization": "CarboxMol Scientific Society (CMSS)",
   "domain": "https://cmss-org.github.io/",
-  "description": "CarboxMol Scientific Society (CMSS) v4.0.0 — Senior OOP Modul Arxitekturası (8 Core Engine Class), Statik Tailwind CSS, On-Demand Lazy Loading (>1.35 MB startup qazancı), O(1) StateRepository və Adaptive GPU Performans"
+  "description": "CarboxMol Scientific Society (CMSS) v4.0.1 — CarboxMol 3D Studio Engine öz rəsmi loqosu ilə yeniləndi və GitHub təşkilat profili CMSS rəsmi gerbi ilə sinxronlaşdırıldı"
 }

@@ -174,12 +174,12 @@
       head.appendChild(link);
     });
 
-    // Replace any legacy logo or favicon.svg <img> elements in DOM
+    // Replace any legacy club logo or favicon.svg <img> elements in DOM (preserve official CarboxMol Studio software logo)
     if (document.body) {
       var imgs = document.querySelectorAll('img[src]');
       for (var j = 0; j < imgs.length; j++) {
         var src = imgs[j].getAttribute('src') || '';
-        if (/(favicon\.svg|carboxmol_logo\.png|carboxmol_bioclub_logo\.(png|jpg))/i.test(src)) {
+        if (/(favicon\.svg|carboxmol_bioclub_logo\.(png|jpg))/i.test(src)) {
           imgs[j].setAttribute('src', ASSET_PREFIX + OFFICIAL_LOGO_REL);
         }
       }
