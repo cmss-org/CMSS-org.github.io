@@ -76,9 +76,9 @@ function registerServiceWorker() {
       }
     });
 
-    // Hər 5 dəqiqədən bir arxa fonda avtomatik sinxronizasiya yoxlanışı
+    // Hər 5 dəqiqədən bir yalnız tab görünən olduqda arxa fonda avtomatik sinxronizasiya yoxlanışı
     setInterval(() => {
-      if (navigator.onLine) {
+      if (!document.hidden && navigator.onLine) {
         if (swRegistration) swRegistration.update().catch(() => {});
         checkAppVersionSync();
       }
@@ -98,6 +98,7 @@ async function checkAppVersionSync(isManual = false) {
   try {
     const res = await fetch(`./version.json?_nocache=${Date.now()}`, {
       cache: 'no-store',
+      priority: isManual ? 'high' : 'low',
       headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
     });
     if (!res.ok) return;

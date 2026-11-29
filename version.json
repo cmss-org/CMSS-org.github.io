@@ -1,8 +1,8 @@
 {
-  "version": "3.0.1",
-  "build": "20261129-cmss-audit-clean",
-  "timestamp": 1795937600000,
+  "version": "4.0.0",
+  "build": "20261129-cmss-v4-oop-perf",
+  "timestamp": 1795947200000,
   "organization": "CarboxMol Scientific Society (CMSS)",
   "domain": "https://cmss-org.github.io/",
-  "description": "CarboxMol Scientific Society (CMSS) v3.0.1 — Tam qeydiyyat, BioMeet (saxta görüş və demo qeydlər təmizləndi), Bio-Alətlər və SEO audit yenilənməsi"
+  "description": "CarboxMol Scientific Society (CMSS) v4.0.0 — Senior OOP Modul Arxitekturası (8 Core Engine Class), Statik Tailwind CSS, On-Demand Lazy Loading (>1.35 MB startup qazancı), O(1) StateRepository və Adaptive GPU Performans"
 }

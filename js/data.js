@@ -5892,20 +5892,16 @@ function purgeMockData(data) {
 }
 
 // LocalStorage Helper və Avtomatik Data Sinxronizatoru
-function getClubData() {
+// Delegated to O(1) indexed StateRepository (js/core/state-store.js) so the
+// schema migration runs ONCE per storage epoch instead of on every getClubData() call.
+function _hydrateAndMigrateClubData(rawParsed) {
   let parsed;
   let hasStorageUpdates = false;
-  const stored = localStorage.getItem("wcu_bioinfo_club_data");
-  if (!stored) {
+  if (!rawParsed || typeof rawParsed !== "object") {
     parsed = JSON.parse(JSON.stringify(INITIAL_DATA));
     hasStorageUpdates = true;
   } else {
-    try {
-      parsed = JSON.parse(stored);
-    } catch (e) {
-      parsed = JSON.parse(JSON.stringify(INITIAL_DATA));
-      hasStorageUpdates = true;
-    }
+    parsed = rawParsed;
   }
 
   try {
@@ -6745,16 +6741,41 @@ function getClubData() {
 
     if (hasStorageUpdates) {
       parsed._dataVersion = CURRENT_DATA_VERSION;
-      localStorage.setItem("wcu_bioinfo_club_data", JSON.stringify(parsed));
     }
 
-    return parsed;
+    return { data: parsed, changed: hasStorageUpdates };
   } catch (e) {
-    return JSON.parse(JSON.stringify(INITIAL_DATA));
+    return { data: JSON.parse(JSON.stringify(INITIAL_DATA)), changed: true };
   }
 }
 
-function saveClubData(data) {
+if (typeof window !== "undefined" && window.CMSS && window.CMSS.store) {
+  window.CMSS.store.registerMigrator(_hydrateAndMigrateClubData, CURRENT_DATA_VERSION);
+}
+
+function getClubData() {
+  if (typeof window !== "undefined" && window.CMSS && window.CMSS.store) {
+    return window.CMSS.store.get();
+  }
+  let rawParsed = null;
+  try {
+    const stored = localStorage.getItem("wcu_bioinfo_club_data");
+    if (stored) rawParsed = JSON.parse(stored);
+  } catch (e) {
+    rawParsed = null;
+  }
+  const result = _hydrateAndMigrateClubData(rawParsed);
+  if (result.changed) {
+    localStorage.setItem("wcu_bioinfo_club_data", JSON.stringify(result.data));
+  }
+  return result.data;
+}
+
+function saveClubData(data, options) {
+  if (typeof window !== "undefined" && window.CMSS && window.CMSS.store) {
+    window.CMSS.store.save(data, options);
+    return;
+  }
   data._dataVersion = CURRENT_DATA_VERSION;
   localStorage.setItem("wcu_bioinfo_club_data", JSON.stringify(data));
   if (typeof SyncEngine !== "undefined" && SyncEngine.broadcast) {

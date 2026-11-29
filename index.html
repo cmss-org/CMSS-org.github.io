@@ -371,39 +371,24 @@
 
   <!-- Progressive Web App (PWA) Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.webmanifest" />
-  <meta name="application-name" content="Bioinformatics Club" />
+  <meta name="application-name" content="CarboxMol Scientific Society (CMSS)" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Bioinformatics Club" />
+  <meta name="apple-mobile-web-app-title" content="CMSS" />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              teal: '#0f766e',
-              emerald: '#10b981',
-              cyan: '#06b6d4',
-              dark: '#070e17',
-              card: '#0f172a',
-              maroon: '#800020'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Early TLS Preconnect for Icon CDN -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
 
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Precompiled Production Tailwind CSS (Zero Runtime JIT Overhead) -->
+  <link rel="stylesheet" href="css/tailwind.min.css?v=20261129_cmss_v400" />
+
+  <!-- Non-Render-Blocking Font Awesome Icons -->
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=20261129_cmss_v301" />
+  <link rel="stylesheet" href="css/style.css?v=20261129_cmss_v400" />
   <!-- Auto-redirect from old domain/vercel only (never on official domain or localhost) -->
   <script>
       (function () {
@@ -455,6 +440,7 @@
           <div
             class="w-8 h-8 sm:w-9 sm:h-9 xl:w-10 xl:h-10 2xl:w-11 2xl:h-11 rounded-full bg-gradient-to-tr from-amber-500/80 via-teal-500 to-cyan-400 p-[1.5px] shadow-md shadow-teal-950/50 group-hover:scale-105 transition shrink-0 overflow-hidden ring-1 ring-amber-300/40">
             <img src="assets/images/cmss_logo.png" alt="CarboxMol Scientific Society (CMSS) Official Seal" width="44" height="44"
+              fetchpriority="high" decoding="sync"
               class="w-full h-full cmss-crest-img rounded-full" />
           </div>
           <div class="min-w-0">
@@ -572,7 +558,8 @@
             <button id="navMemberBadge" data-target="members-portal"
               class="hidden px-1.5 xl:px-1.5 py-0.5 xl:py-1 rounded-md bg-teal-500/20 text-teal-800 dark:text-teal-200 font-bold text-[10px] xl:text-[11px] items-center gap-1 transition whitespace-nowrap border border-teal-400/40"
               title="Tələbə Kabinetinə Keç">
-              <img id="navMemberBadgeImg" src="assets/images/cmss_logo.png" alt="Avatar"
+              <img id="navMemberBadgeImg" src="assets/images/cmss_logo.png" alt="Avatar" width="14" height="14"
+                loading="lazy" fetchpriority="low" decoding="async"
                 class="w-3.5 h-3.5 rounded-full object-cover hidden" />
               <i id="navMemberBadgeIcon"
                 class="fa-solid fa-circle-user text-teal-600 dark:text-teal-400 text-[10px]"></i>
@@ -1071,7 +1058,7 @@
                 <div
                   class="signature-pill absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-mono shadow-lg pointer-events-none"
                   style="background: rgba(10, 16, 30, 0.95) !important; border: 1px solid rgba(56, 189, 248, 0.5) !important; color: #38bdf8 !important;">
-                  <img src="assets/images/cmss_logo.png" alt="CarboxMol"
+                  <img loading="lazy" decoding="async" src="assets/images/cmss_logo.png" alt="CarboxMol"
                     class="w-4 h-4 rounded-md object-cover ring-1 ring-cyan-400" />
                   <span style="color: #38bdf8 !important; font-weight: 700 !important;">CarboxMol Studio Engine</span>
                 </div>
@@ -1512,7 +1499,7 @@
                 <div
                   class="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-amber-400/70 via-teal-400/60 to-cyan-400/70 opacity-60 blur-lg group-hover:opacity-100 transition duration-500">
                 </div>
-                <img src="assets/images/cmss_logo.png" alt="CarboxMol Scientific Society (CMSS) Rəsmi Gerbi" width="224" height="224"
+                <img loading="lazy" decoding="async" src="assets/images/cmss_logo.png" alt="CarboxMol Scientific Society (CMSS) Rəsmi Gerbi" width="224" height="224"
                   class="relative w-44 h-44 sm:w-52 sm:h-52 cmss-crest-img rounded-full shadow-2xl border-2 border-amber-300/60 transform group-hover:scale-105 transition duration-300" />
               </div>
             </div>
@@ -1754,7 +1741,7 @@
           <div class="lg:col-span-4 flex flex-col items-center text-center">
             <div
               class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-gradient-to-tr from-teal-500 via-emerald-400 to-cyan-300 p-1 shadow-2xl shadow-teal-900/40 mb-4 overflow-hidden group">
-              <img src="assets/images/president.jpg"
+              <img loading="lazy" decoding="async" src="assets/images/president.jpg"
                 alt="Süleyman Hacızadə - CarboxMol Scientific Society (CMSS) Təsisçisi və Sədri"
                 class="w-full h-full object-cover object-top rounded-[22px] transition duration-300 group-hover:scale-105" />
             </div>
@@ -2851,7 +2838,7 @@ Seçilmiş pipeline: DESeq2
             <button type="button" onclick="openEventPhotoModal(0, 'techbrains2026')"
               class="event-photo-card group cursor-pointer rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between">
               <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-900">
-                <img src="assets/images/events/techbrains_2026_stage_presentation.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/techbrains_2026_stage_presentation.jpg"
                   alt="TechBrains 2026 — Süleyman Hacızadə səhnə çıxışı və canlı məruzə"
                   width="576" height="1024"
                   class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
@@ -2881,7 +2868,7 @@ Seçilmiş pipeline: DESeq2
             <button type="button" onclick="openEventPhotoModal(1, 'techbrains2026')"
               class="event-photo-card group cursor-pointer rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between">
               <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-900">
-                <img src="assets/images/events/techbrains_2026_speaker_badge.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/techbrains_2026_speaker_badge.jpg"
                   alt="TechBrains 2026 — Süleyman Hacızadə Rəsmi Spiker Nişanı ilə"
                   width="768" height="1024"
                   class="w-full h-full object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-500"
@@ -2911,7 +2898,7 @@ Seçilmiş pipeline: DESeq2
             <button type="button" onclick="openEventPhotoModal(2, 'techbrains2026')"
               class="event-photo-card group cursor-pointer rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between">
               <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-900">
-                <img src="assets/images/events/techbrains_2026_conference_hall.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/techbrains_2026_conference_hall.jpg"
                   alt="TechBrains 2026 — ADA Universiteti Konfrans Zalı"
                   width="768" height="1024"
                   class="w-full h-full object-cover object-[50%_18%] group-hover:scale-105 transition-transform duration-500"
@@ -2941,7 +2928,7 @@ Seçilmiş pipeline: DESeq2
             <button type="button" onclick="openEventPhotoModal(3, 'techbrains2026')"
               class="event-photo-card group cursor-pointer rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between">
               <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-900">
-                <img src="assets/images/events/techbrains_2026_banner_participants.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/techbrains_2026_banner_participants.jpg"
                   alt="TechBrains 2026 — Rəsmi Banner Önündə İştirakçılarla"
                   width="1024" height="768"
                   class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
@@ -2971,7 +2958,7 @@ Seçilmiş pipeline: DESeq2
             <button type="button" onclick="openEventPhotoModal(4, 'techbrains2026')"
               class="event-photo-card group cursor-pointer rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between">
               <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-slate-900">
-                <img src="assets/images/events/techbrains_2026_group_campus.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/techbrains_2026_group_campus.jpg"
                   alt="TechBrains 2026 — Kampusda Qrup Xatirə Fotosu"
                   width="1024" height="768"
                   class="w-full h-full object-cover object-[50%_25%] group-hover:scale-105 transition-transform duration-500"
@@ -3001,7 +2988,7 @@ Seçilmiş pipeline: DESeq2
             <button type="button" onclick="openEventPhotoModal(5, 'techbrains2026')"
               class="event-photo-card group cursor-pointer rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between">
               <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-white border-b border-slate-200 p-1">
-                <img src="assets/images/events/techbrains_2026_slide_speaker.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/techbrains_2026_slide_speaker.jpg"
                   alt="TechBrains 2026 — Təqdimat Slaydı 269: Spiker Profili"
                   width="1024" height="578"
                   class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
@@ -3028,7 +3015,7 @@ Seçilmiş pipeline: DESeq2
             <button type="button" onclick="openEventPhotoModal(6, 'techbrains2026')"
               class="event-photo-card group cursor-pointer rounded-2xl overflow-hidden transition-all duration-300 flex flex-col justify-between">
               <div class="relative w-full h-48 sm:h-52 overflow-hidden bg-white border-b border-slate-200 p-1">
-                <img src="assets/images/events/techbrains_2026_slide_carboxmol.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/techbrains_2026_slide_carboxmol.jpg"
                   alt="TechBrains 2026 — Təqdimat Slaydı 270: Hesablama Struktur Biologiyası və CarboxMol"
                   width="1024" height="578"
                   class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
@@ -3210,7 +3197,7 @@ Seçilmiş pipeline: DESeq2
             <div onclick="openEventPhotoModal(0)"
               class="group cursor-pointer bg-slate-950/80 rounded-2xl border border-slate-800 hover:border-teal-400/60 overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-teal-500/10 flex flex-col justify-between">
               <div class="relative h-48 sm:h-52 overflow-hidden bg-slate-900">
-                <img src="assets/images/events/garib_murshudov_seminar_group.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/garib_murshudov_seminar_group.jpg"
                   alt="Prof. Qərib Mürşüdov Seminarı Qrup Fotosu"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="lazy" />
@@ -3240,7 +3227,7 @@ Seçilmiş pipeline: DESeq2
             <div onclick="openEventPhotoModal(1)"
               class="group cursor-pointer bg-slate-950/80 rounded-2xl border border-slate-800 hover:border-teal-400/60 overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-teal-500/10 flex flex-col justify-between">
               <div class="relative h-48 sm:h-52 overflow-hidden bg-slate-900">
-                <img src="assets/images/events/garib_murshudov_seminar_president.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/garib_murshudov_seminar_president.jpg"
                   alt="Süleyman Hacızadə və Prof. Qərib Mürşüdov"
                   class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   loading="lazy" />
@@ -3271,7 +3258,7 @@ Seçilmiş pipeline: DESeq2
             <div onclick="openEventPhotoModal(2)"
               class="group cursor-pointer bg-slate-950/80 rounded-2xl border border-slate-800 hover:border-teal-400/60 overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-teal-500/10 flex flex-col justify-between">
               <div class="relative h-48 sm:h-52 overflow-hidden bg-slate-900">
-                <img src="assets/images/events/garib_murshudov_seminar_member1.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/garib_murshudov_seminar_member1.jpg"
                   alt="Klub Üzvü və Prof. Qərib Mürşüdov"
                   class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   loading="lazy" />
@@ -3301,7 +3288,7 @@ Seçilmiş pipeline: DESeq2
             <div onclick="openEventPhotoModal(3)"
               class="group cursor-pointer bg-slate-950/80 rounded-2xl border border-slate-800 hover:border-teal-400/60 overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-teal-500/10 flex flex-col justify-between">
               <div class="relative h-48 sm:h-52 overflow-hidden bg-slate-900">
-                <img src="assets/images/events/garib_murshudov_seminar_member2.jpg"
+                <img loading="lazy" decoding="async" src="assets/images/events/garib_murshudov_seminar_member2.jpg"
                   alt="Klub Üzvü və Prof. Qərib Mürşüdov"
                   class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   loading="lazy" />
@@ -3431,14 +3418,14 @@ Seçilmiş pipeline: DESeq2
             class="lg:col-span-5 relative group overflow-hidden rounded-2xl border border-teal-500/40 shadow-xl bg-[#060d18] flex flex-col">
             <a href="assets/images/announcements/free-trainings-coming-soon.png" target="_blank" rel="noopener noreferrer"
               class="block overflow-hidden bg-[#060d18]">
-              <img src="assets/images/announcements/free-trainings-coming-soon.png"
+              <img loading="lazy" decoding="async" src="assets/images/announcements/free-trainings-coming-soon.png"
                 alt="CarboxMol Tezliklə Ödənişsiz Bioinformatika Təlimləri Başlayır Baneri"
                 class="w-full h-auto object-cover transform group-hover:scale-[1.03] transition duration-500 block" />
             </a>
             <div
               class="px-3.5 py-2.5 bg-[#07111f] border-t border-teal-500/25 text-xs text-slate-300 flex items-center justify-between gap-2">
               <span class="font-bold text-white flex items-center gap-1.5 truncate">
-                <img src="assets/images/cmss_logo.png" alt="CarboxMol" class="w-4 h-4 rounded object-cover shrink-0" />
+                <img loading="lazy" decoding="async" src="assets/images/cmss_logo.png" alt="CarboxMol" class="w-4 h-4 rounded object-cover shrink-0" />
                 <span class="truncate">CarboxMol Təlim Proqramı</span>
               </span>
               <span class="text-[10px] text-emerald-300 font-mono font-bold whitespace-nowrap"
@@ -3561,7 +3548,7 @@ Seçilmiş pipeline: DESeq2
           <div data-keep-white="true"
             class="lg:col-span-5 relative group overflow-hidden rounded-2xl border border-emerald-500/40 shadow-xl bg-[#060d18] flex flex-col">
             <div class="relative overflow-hidden bg-[#060d18]">
-              <img src="assets/images/announcements/coordinator-recruitment.png" alt="CarboxMol Koordinator Seçimi Elanı"
+              <img loading="lazy" decoding="async" src="assets/images/announcements/coordinator-recruitment.png" alt="CarboxMol Koordinator Seçimi Elanı"
                 class="w-full h-auto object-cover opacity-90 transform group-hover:scale-[1.03] transition duration-500 block" />
               <div
                 class="absolute top-3 right-3 px-3 py-1 rounded-full bg-emerald-600/95 text-white text-[10px] font-black uppercase tracking-wider shadow-lg border border-emerald-300/60 flex items-center gap-1.5">
@@ -4006,7 +3993,7 @@ Seçilmiş pipeline: DESeq2
                       <div class="relative">
                         <div id="localSpeakingPulse"
                           class="w-24 h-24 rounded-full bg-teal-500/20 flex items-center justify-center animate-pulse">
-                          <img id="localParticipantAvatar" src="assets/images/cmss_logo.png" alt="Avatar"
+                          <img loading="lazy" fetchpriority="low" decoding="async" id="localParticipantAvatar" src="assets/images/cmss_logo.png" alt="Avatar"
                             class="w-20 h-20 rounded-full object-cover ring-2 ring-teal-400 shadow-2xl" />
                         </div>
                         <span
@@ -4335,7 +4322,7 @@ Seçilmiş pipeline: DESeq2
         class="glass-panel p-8 sm:p-12 rounded-3xl border border-teal-800/40 text-center max-w-3xl mx-auto space-y-6 shadow-2xl">
         <div
           class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-teal-500 to-cyan-500 p-0.5 mx-auto shadow-xl overflow-hidden ring-1 ring-teal-400/40">
-          <img src="assets/images/cmss_logo.png" alt="CarboxMol Scientific Society (CMSS) Loqosu"
+          <img loading="lazy" decoding="async" src="assets/images/cmss_logo.png" alt="CarboxMol Scientific Society (CMSS) Loqosu"
             class="w-full h-full object-cover rounded-[14px]" />
         </div>
 
@@ -4397,7 +4384,7 @@ Seçilmiş pipeline: DESeq2
                 class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-teal-500 to-cyan-500 p-0.5 shadow-xl shrink-0 group cursor-pointer overflow-hidden"
                 onclick="document.getElementById('memberAvatarFileInput').click()"
                 title="Profil şəklinizi dəyişmək üçün klikləyin">
-                <img id="activeMemberAvatar" src="assets/images/cmss_logo.png" alt="Üzv Fotosu"
+                <img loading="lazy" fetchpriority="low" decoding="async" id="activeMemberAvatar" src="assets/images/cmss_logo.png" alt="Üzv Fotosu"
                   class="w-full h-full object-cover rounded-[14px]" />
                 <div
                   class="absolute inset-0 bg-slate-950/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-bold rounded-[14px]">
@@ -4909,7 +4896,7 @@ Seçilmiş pipeline: DESeq2
           <div class="flex flex-col sm:flex-row sm:items-center gap-5">
             <div
               class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-cyan-400 p-0.5 shadow-2xl shrink-0 overflow-hidden group">
-              <img id="teacherActiveAvatar" src="https://api.dicebear.com/7.x/identicon/svg?seed=sefanya"
+              <img loading="lazy" fetchpriority="low" decoding="async" id="teacherActiveAvatar" src="https://api.dicebear.com/7.x/identicon/svg?seed=sefanya"
                 alt="Müəllim Avatarı" class="w-full h-full object-cover rounded-[14px] bg-slate-900" />
               <div
                 class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
@@ -5262,7 +5249,7 @@ Seçilmiş pipeline: DESeq2
           <div class="flex items-center gap-4">
             <div
               class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-amber-500 via-teal-400 to-emerald-400 p-0.5 shadow-xl shrink-0 overflow-hidden">
-              <img src="assets/images/president.jpg" alt="Süleyman Hacızadə"
+              <img loading="lazy" decoding="async" src="assets/images/president.jpg" alt="Süleyman Hacızadə"
                 class="w-full h-full object-cover object-top rounded-[14px]" />
             </div>
             <div>
@@ -5300,7 +5287,7 @@ Seçilmiş pipeline: DESeq2
             <button onclick="PresidentPortal.exportToCSV('wcu')"
               class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-blue-900/90 to-indigo-900/90 hover:from-blue-800 hover:to-indigo-800 text-cyan-200 border border-cyan-500/50 text-xs font-bold flex items-center gap-1.5 transition shadow-lg"
               title="Yalnız Qərbi Kaspi Universiteti (WCU) tələbələrinin siyahısını CSV faylında ixrac et">
-              <img src="assets/images/wcu-logo.png" alt="WCU" class="w-4 h-4 object-contain rounded" /> WCU Tələbələri
+              <img loading="lazy" decoding="async" src="assets/images/wcu-logo.png" alt="WCU" class="w-4 h-4 object-contain rounded" /> WCU Tələbələri
               (CSV)
             </button>
             <button onclick="PresidentPortal.exportToCSV('all')"
@@ -7260,7 +7247,7 @@ Seçilmiş pipeline: DESeq2
       <!-- Main Photo Frame -->
       <div id="eventPhotoLightboxFrame"
         class="relative w-full flex items-center justify-center bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-2xl">
-        <img id="eventPhotoLightboxImg" src="assets/images/events/techbrains_2026_stage_presentation.jpg"
+        <img loading="lazy" fetchpriority="low" decoding="async" id="eventPhotoLightboxImg" src="assets/images/events/techbrains_2026_stage_presentation.jpg"
           alt="Tədbir Fotoşəkli" fetchpriority="low"
           class="max-h-[72vh] w-auto max-w-full object-contain" />
 
@@ -9648,7 +9635,7 @@ Seçilmiş pipeline: DESeq2
           <div class="flex items-center gap-3">
             <div
               class="w-11 h-11 rounded-xl bg-gradient-to-tr from-teal-500 to-cyan-500 p-0.5 shadow-md overflow-hidden shrink-0 ring-1 ring-teal-400/30">
-              <img src="assets/images/cmss_logo.png" alt="CarboxMol Scientific Society (CMSS) Loqosu"
+              <img loading="lazy" decoding="async" src="assets/images/cmss_logo.png" alt="CarboxMol Scientific Society (CMSS) Loqosu"
                 class="w-full h-full object-cover rounded-[10px]" />
             </div>
             <span class="font-bold text-white text-base">CarboxMol Scientific Society (CMSS)</span>
@@ -9798,7 +9785,7 @@ Seçilmiş pipeline: DESeq2
     <div class="bg-slate-900 border border-teal-500/40 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2.5">
-          <img src="assets/images/cmss_logo.png" alt="CarboxMol Scientific Society (CMSS)"
+          <img loading="lazy" decoding="async" src="assets/images/cmss_logo.png" alt="CarboxMol Scientific Society (CMSS)"
             class="w-9 h-9 rounded-xl object-cover ring-1 ring-teal-400/60 p-0.5" />
           <h3 class="text-base font-bold text-white">Tətbiqi Telefona Quraşdırın</h3>
         </div>
@@ -9844,7 +9831,7 @@ Seçilmiş pipeline: DESeq2
       class="bg-slate-900 border border-indigo-500/40 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between border-b border-slate-800 pb-4">
         <div class="flex items-center gap-3">
-          <img id="inviteCollabAvatar" src="assets/images/cmss_logo.png" alt="Avatar"
+          <img loading="lazy" fetchpriority="low" decoding="async" id="inviteCollabAvatar" src="assets/images/cmss_logo.png" alt="Avatar"
             class="w-12 h-12 rounded-2xl object-cover border border-slate-700 bg-slate-950 p-1" />
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400 block">Akademik Əməkdaşlıq &
@@ -10287,27 +10274,22 @@ Seçilmiş pipeline: DESeq2
       </div>
     </div>
 
-    <!-- Application Scripts -->
-    <script src="js/data.js?v=20261129_cmss_v301"></script>
-    <script src="js/db.js?v=20261129_cmss_v301"></script>
-    <script src="js/security.js?v=20261129_cmss_v301"></script>
-    <script src="js/doc-contents.js?v=20261129_cmss_v301"></script>
-    <script src="js/bio-tools.js?v=20261129_cmss_v301"></script>
-    <script src="js/bioconductor.js?v=20261129_cmss_v301"></script>
-    <script src="js/collaborators.js?v=20261129_cmss_v301"></script>
-    <script src="js/biomeet.js?v=20261129_cmss_v301"></script>
-    <!-- 3Dmol.js Real Biomolecular WebGL Engine & CarboxMol Studio -->
-    <script src="js/3Dmol-min.js?v=20261129_cmss_v301"></script>
-    <script src="js/mol-viewer.js?v=20261129_cmss_v301"></script>
-    <script src="js/president.js?v=20261129_cmss_v301"></script>
-    <script src="js/members.js?v=20261129_cmss_v301"></script>
-    <script src="js/teacher.js?v=20261129_cmss_v301"></script>
-    <script src="js/pwa.js?v=20261129_cmss_v301"></script>
-    <script src="js/i18n.js?v=20261129_cmss_v301"></script>
-    <script src="js/bio-analysis.js?v=20261129_cmss_v301"></script>
-    <script src="js/resources.js?v=20261129_cmss_v301"></script>
-    <script src="js/seo-responsive-engine.js?v=20261129_cmss_v301"></script>
-    <script src="js/app.js?v=20261129_cmss_v301"></script>
+    <!-- Core OOP Engine & Boot Scripts (Deferred, Zero-Blocking; Feature Modules Lazy-Loaded On Demand) -->
+    <script defer src="js/core/event-bus.js?v=20261129_cmss_v400"></script>
+    <script defer src="js/core/task-scheduler.js?v=20261129_cmss_v400"></script>
+    <script defer src="js/core/perf-monitor.js?v=20261129_cmss_v400"></script>
+    <script defer fetchpriority="high" src="js/core/module-loader.js?v=20261129_cmss_v400"></script>
+    <script defer src="js/core/state-store.js?v=20261129_cmss_v400"></script>
+    <script defer src="js/core/search-engine.js?v=20261129_cmss_v400"></script>
+    <script defer src="js/core/cloud-sync.js?v=20261129_cmss_v400"></script>
+    <script defer src="js/core/router.js?v=20261129_cmss_v400"></script>
+    <script defer src="js/data.js?v=20261129_cmss_v400"></script>
+    <script defer src="js/db.js?v=20261129_cmss_v400"></script>
+    <script defer src="js/security.js?v=20261129_cmss_v400"></script>
+    <script defer fetchpriority="high" src="js/app.js?v=20261129_cmss_v400"></script>
+    <script defer fetchpriority="low" src="js/seo-responsive-engine.js?v=20261129_cmss_v400"></script>
+    <script defer fetchpriority="low" src="js/i18n.js?v=20261129_cmss_v400"></script>
+    <script defer fetchpriority="low" src="js/pwa.js?v=20261129_cmss_v400"></script>
 </body>
 
 </html>

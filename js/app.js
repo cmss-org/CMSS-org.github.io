@@ -19,7 +19,14 @@ function isPresidentLoggedIn() {
 }
 window.isPresidentLoggedIn = isPresidentLoggedIn;
 
+function _isRealEngine(obj) {
+  return Boolean(obj && !obj.__cmssLazyProxy);
+}
+
 function openPresidentLoginModal() {
+  if (window.CMSS && window.CMSS.loader) {
+    window.CMSS.loader.prefetch("president");
+  }
   const modal = document.getElementById("presidentLoginModal");
   if (modal) {
     const userInput = document.getElementById("presidentLoginUsername") || document.getElementById("presidentLoginEmail");
@@ -177,6 +184,9 @@ function isMemberLoggedIn() {
 window.isMemberLoggedIn = isMemberLoggedIn;
 
 function openMemberLoginModal() {
+  if (window.CMSS && window.CMSS.loader) {
+    window.CMSS.loader.prefetch("members");
+  }
   const modal = document.getElementById("memberLoginModal");
   if (modal) {
     const u = document.getElementById("memberLoginUsername");
@@ -230,7 +240,7 @@ async function syncCloudApprovals(targetUser, options = {}) {
         : "";
       const regUrl = basePath + "data/members_registry.json?t=" + Date.now();
 
-      const regRes = await fetch(regUrl, { cache: "no-store" }).catch(() => null);
+      const regRes = await fetch(regUrl, { cache: "no-store", priority: "low" }).catch(() => null);
       if (regRes && regRes.ok) {
         const regData = await regRes.json();
         const isNewerEdit = (incomingTs, localTs) => {
@@ -239,13 +249,33 @@ async function syncCloudApprovals(targetUser, options = {}) {
           return Date.parse(incomingTs) > Date.parse(localTs);
         };
 
+        // O(1) lookup index maps eliminate O(N^2) filter scans across 80+ records
+        const memberByUserMap = new Map();
+        for (let i = 0; i < data.members.length; i++) {
+          const m = data.members[i];
+          if (!m || !m.username) continue;
+          const mu = m.username.toLowerCase().replace(/^@/, "").trim();
+          let bucket = memberByUserMap.get(mu);
+          if (!bucket) { bucket = []; memberByUserMap.set(mu, bucket); }
+          bucket.push(m);
+        }
+        const appByUserMap = new Map();
+        for (let i = 0; i < data.applications.length; i++) {
+          const a = data.applications[i];
+          if (!a || !a.username) continue;
+          const au = a.username.toLowerCase().replace(/^@/, "").trim();
+          let bucket = appByUserMap.get(au);
+          if (!bucket) { bucket = []; appByUserMap.set(au, bucket); }
+          bucket.push(a);
+        }
+
         if (regData && Array.isArray(regData.members)) {
           regData.members.forEach(regMem => {
             if (!regMem || !regMem.username) return;
             if (typeof window.isRemovedFormerMember === "function" && window.isRemovedFormerMember(regMem)) return;
             const u = regMem.username.toLowerCase().replace(/^@/, "").trim();
             if (data.pendingOverrideIds.includes(u) || data.rejectedAppIds.includes(u)) return;
-            const targets = data.members.filter(m => m && m.username && m.username.toLowerCase().replace(/^@/, "").trim() === u);
+            const targets = memberByUserMap.get(u) || [];
             if (targets.length > 0) {
               targets.forEach(target => {
                 if (target.status !== "Aktiv") { target.status = "Aktiv"; updated = true; }
@@ -263,7 +293,9 @@ async function syncCloudApprovals(targetUser, options = {}) {
                 }
               });
             } else {
-              data.members.unshift(Object.assign({}, regMem, { status: "Aktiv" }));
+              const inserted = Object.assign({}, regMem, { status: "Aktiv" });
+              data.members.unshift(inserted);
+              memberByUserMap.set(u, [inserted]);
               updated = true;
             }
           });
@@ -274,7 +306,7 @@ async function syncCloudApprovals(targetUser, options = {}) {
             if (typeof window.isRemovedFormerMember === "function" && window.isRemovedFormerMember(regApp)) return;
             const u = regApp.username.toLowerCase().replace(/^@/, "").trim();
             if (data.pendingOverrideIds.includes(regApp.id) || data.pendingOverrideIds.includes(u) || data.rejectedAppIds.includes(regApp.id)) return;
-            const targets = data.applications.filter(a => a && a.username && a.username.toLowerCase().replace(/^@/, "").trim() === u);
+            const targets = appByUserMap.get(u) || [];
             if (targets.length > 0) {
               targets.forEach(target => {
                 if (target.status !== "Təsdiqləndi") { target.status = "Təsdiqləndi"; updated = true; }
@@ -292,7 +324,9 @@ async function syncCloudApprovals(targetUser, options = {}) {
                 }
               });
             } else {
-              data.applications.unshift(Object.assign({}, regApp, { status: "Təsdiqləndi" }));
+              const inserted = Object.assign({}, regApp, { status: "Təsdiqləndi" });
+              data.applications.unshift(inserted);
+              appByUserMap.set(u, [inserted]);
               updated = true;
             }
             if (regApp.id && !data.approvedAppIds.includes(regApp.id)) {
@@ -353,7 +387,7 @@ async function syncCloudApprovals(targetUser, options = {}) {
     try {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-      const fetchOpts = { cache: "no-store" };
+      const fetchOpts = { cache: "no-store", priority: "low" };
       if (controller) fetchOpts.signal = controller.signal;
       const res = await fetch("https://ntfy.sh/cmss_org_cloud_sync_v1_secure/json?poll=1&since=all", fetchOpts);
       if (timeoutId) clearTimeout(timeoutId);
@@ -655,7 +689,7 @@ async function syncCloudApprovals(targetUser, options = {}) {
         data.members.forEach(m => window.ClubDatabase.provisionMember(m));
         data.applications.forEach(a => window.ClubDatabase.saveApplication(a));
       }
-      if (window.PresidentPortal) {
+      if (_isRealEngine(window.PresidentPortal)) {
         PresidentPortal.renderMetrics();
         PresidentPortal.renderApplicationsTable();
         if (PresidentPortal.renderMembersAccountsTable) PresidentPortal.renderMembersAccountsTable();
@@ -1132,6 +1166,9 @@ window.isTeacherLoggedIn = isTeacherLoggedIn;
 
 function openTeacherLoginModal() {
   const modal = document.getElementById("teacherLoginModal");
+  if (window.CMSS && window.CMSS.loader) {
+    window.CMSS.loader.prefetch("teacher");
+  }
   if (modal) {
     const u = document.getElementById("teacherLoginUsername");
     const p = document.getElementById("teacherLoginPassword");
@@ -1742,14 +1779,19 @@ document.addEventListener("DOMContentLoaded", () => {
   initDocumentsView();
   initCurriculumView();
   initEventsView();
-  initBioToolsView();
   initApplicationForm();
 
-  if (window.CollaboratorsEngine) {
+  // Only initialize heavy feature engines if they were already synchronously loaded;
+  // otherwise RouterController hydrates them on-demand when the user navigates or hovers.
+  if (_isRealEngine(window.BioconductorEngine)) {
+    initBioToolsView();
+  }
+
+  if (_isRealEngine(window.CollaboratorsEngine)) {
     CollaboratorsEngine.init();
   }
 
-  if (window.BioMeetEngine) {
+  if (_isRealEngine(window.BioMeetEngine)) {
     BioMeetEngine.init();
   }
 
@@ -1757,35 +1799,40 @@ document.addEventListener("DOMContentLoaded", () => {
     RegistrationVideoGuide.init();
   }
 
-  if (window.MembersPortal && typeof MembersPortal.renderMembersDirectory === "function") {
+  if (_isRealEngine(window.MembersPortal) && typeof MembersPortal.renderMembersDirectory === "function") {
     MembersPortal.renderMembersDirectory();
+  }
+
+  // Bind hover/focus prefetching and viewport-driven 3D Mol Studio lazy loader
+  if (window.CMSS && window.CMSS.router) {
+    window.CMSS.router.bindIntentPrefetch();
+    window.CMSS.router.bindLazyMolStudio();
   }
 
   // Real-time Sinxronizasiya Dinləyicisi (BroadcastChannel & storage)
   if (window.SyncEngine) {
     SyncEngine.listen((msg) => {
-      console.log("[SyncEngine Update Received]:", msg);
-      if (window.BioMeetEngine && typeof window.BioMeetEngine.handleLiveSyncEvent === "function") {
+      if (_isRealEngine(window.BioMeetEngine) && typeof window.BioMeetEngine.handleLiveSyncEvent === "function") {
         window.BioMeetEngine.handleLiveSyncEvent(msg);
       }
-    if (window.PresidentPortal) {
-      PresidentPortal.renderMetrics();
-      PresidentPortal.renderApplicationsTable();
-      if (PresidentPortal.renderTasksList) PresidentPortal.renderTasksList();
-      if (PresidentPortal.renderAcademicSupervision) PresidentPortal.renderAcademicSupervision();
-      if (PresidentPortal.renderMembersAccountsTable) PresidentPortal.renderMembersAccountsTable();
-      if (PresidentPortal.renderTeachersAccountsTable) PresidentPortal.renderTeachersAccountsTable();
-      if (PresidentPortal.renderProfileChangeLog) PresidentPortal.renderProfileChangeLog();
-      if (PresidentPortal.renderMemberCustomTasks) PresidentPortal.renderMemberCustomTasks();
-      if (PresidentPortal.renderMemberNotes) PresidentPortal.renderMemberNotes();
-    }
-    if (window.MembersPortal) {
-      if (typeof MembersPortal.renderMemberDashboard === "function") MembersPortal.renderMemberDashboard();
-      if (typeof MembersPortal.renderMembersDirectory === "function") MembersPortal.renderMembersDirectory();
-      if (typeof MembersPortal.renderTeachersDirectory === "function") MembersPortal.renderTeachersDirectory();
-      if (typeof MembersPortal.renderTasks === "function") MembersPortal.renderTasks();
-    }
-      if (window.TeacherPortal) {
+      if (_isRealEngine(window.PresidentPortal)) {
+        PresidentPortal.renderMetrics();
+        PresidentPortal.renderApplicationsTable();
+        if (PresidentPortal.renderTasksList) PresidentPortal.renderTasksList();
+        if (PresidentPortal.renderAcademicSupervision) PresidentPortal.renderAcademicSupervision();
+        if (PresidentPortal.renderMembersAccountsTable) PresidentPortal.renderMembersAccountsTable();
+        if (PresidentPortal.renderTeachersAccountsTable) PresidentPortal.renderTeachersAccountsTable();
+        if (PresidentPortal.renderProfileChangeLog) PresidentPortal.renderProfileChangeLog();
+        if (PresidentPortal.renderMemberCustomTasks) PresidentPortal.renderMemberCustomTasks();
+        if (PresidentPortal.renderMemberNotes) PresidentPortal.renderMemberNotes();
+      }
+      if (_isRealEngine(window.MembersPortal)) {
+        if (typeof MembersPortal.renderMemberDashboard === "function") MembersPortal.renderMemberDashboard();
+        if (typeof MembersPortal.renderMembersDirectory === "function") MembersPortal.renderMembersDirectory();
+        if (typeof MembersPortal.renderTeachersDirectory === "function") MembersPortal.renderTeachersDirectory();
+        if (typeof MembersPortal.renderTasks === "function") MembersPortal.renderTasks();
+      }
+      if (_isRealEngine(window.TeacherPortal)) {
         if (typeof TeacherPortal.renderTeacherDashboard === "function") TeacherPortal.renderTeacherDashboard();
       }
       if (typeof updateAuthUI === "function") {
@@ -1829,7 +1876,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const isFromSelfTab = payload.eventId && window._localPublishedEventIds && window._localPublishedEventIds.has(payload.eventId);
 
             if (payload.action && (payload.action.startsWith("LIVE_MEETING_") || payload.action.startsWith("MEETING_"))) {
-              if (window.BioMeetEngine && typeof window.BioMeetEngine.handleLiveSyncEvent === "function") {
+              if (_isRealEngine(window.BioMeetEngine) && typeof window.BioMeetEngine.handleLiveSyncEvent === "function") {
                 window.BioMeetEngine.handleLiveSyncEvent(payload);
               }
             }
@@ -2282,7 +2329,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (changed) {
               saveClubData(data);
-              if (window.PresidentPortal) {
+              if (_isRealEngine(window.PresidentPortal)) {
                 PresidentPortal.renderMetrics();
                 PresidentPortal.renderApplicationsTable();
                 if (PresidentPortal.renderTasksList) PresidentPortal.renderTasksList();
@@ -2296,13 +2343,13 @@ document.addEventListener("DOMContentLoaded", () => {
               if (livePresidentAlert && typeof isPresidentLoggedIn === "function" && isPresidentLoggedIn()) {
                 showToast(livePresidentAlert, "info");
               }
-              if (window.MembersPortal) {
+              if (_isRealEngine(window.MembersPortal)) {
                 if (typeof MembersPortal.renderMemberDashboard === "function") MembersPortal.renderMemberDashboard();
                 if (typeof MembersPortal.renderMembersDirectory === "function") MembersPortal.renderMembersDirectory();
                 if (typeof MembersPortal.renderTeachersDirectory === "function") MembersPortal.renderTeachersDirectory();
                 if (typeof MembersPortal.renderTasks === "function") MembersPortal.renderTasks();
               }
-              if (window.TeacherPortal) {
+              if (_isRealEngine(window.TeacherPortal)) {
                 if (typeof TeacherPortal.renderTeacherDashboard === "function") TeacherPortal.renderTeacherDashboard();
               }
               if (typeof updateAuthUI === "function") updateAuthUI();
@@ -2315,20 +2362,26 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     } catch (e) {}
   }
-  initRealtimeCloudSSE();
-  // Sədrin verdiyi ən son təsdiq qərarlarını arxa planda dərhal sinxronlaşdır
-  setTimeout(() => {
+  // Defer real-time SSE & cloud registry hydration to idle time so LCP/FCP never contend
+  const startBackgroundSync = () => {
+    initRealtimeCloudSSE();
     if (typeof syncCloudApprovals === "function") {
       syncCloudApprovals().then(changed => {
         if (changed && typeof updateAuthUI === "function") updateAuthUI();
       });
     }
-  }, 400);
+  };
+  if (window.CMSS && window.CMSS.scheduler) {
+    window.CMSS.scheduler.whenIdle(startBackgroundSync, 1500);
+  } else {
+    setTimeout(startBackgroundSync, 400);
+  }
 
-  // Background Periodic Sync (15 saniyə)
-  setInterval(() => {
-    if (!document.hidden && navigator.onLine && typeof fetch === "function") {
-      fetch("/api/sync?action=GET_ALL")
+  // Background Periodic Sync (15 saniyə) — only when backend /api/sync exists (skipped on static GitHub Pages)
+  if (!window.CMSS || !window.CMSS.sync || window.CMSS.sync.hasServerApi()) {
+    setInterval(() => {
+      if (!document.hidden && navigator.onLine && typeof fetch === "function") {
+        fetch("/api/sync?action=GET_ALL", { priority: "low" })
         .then(res => res.json())
         .then(res => {
           if (!res || !res.success) return;
@@ -2425,29 +2478,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
           if (changed) {
             saveClubData(data);
-            if (window.PresidentPortal) {
+            if (_isRealEngine(window.PresidentPortal)) {
               PresidentPortal.renderMetrics();
               PresidentPortal.renderApplicationsTable();
               if (PresidentPortal.renderTasksList) PresidentPortal.renderTasksList();
-                if (PresidentPortal.renderAcademicSupervision) PresidentPortal.renderAcademicSupervision();
-    if (PresidentPortal.renderAcademicSupervision) PresidentPortal.renderAcademicSupervision();
+              if (PresidentPortal.renderAcademicSupervision) PresidentPortal.renderAcademicSupervision();
               if (PresidentPortal.renderMembersAccountsTable) PresidentPortal.renderMembersAccountsTable();
               if (PresidentPortal.renderTeachersAccountsTable) PresidentPortal.renderTeachersAccountsTable();
             }
-            if (window.MembersPortal) {
+            if (_isRealEngine(window.MembersPortal)) {
               if (typeof MembersPortal.renderMemberDashboard === "function") MembersPortal.renderMemberDashboard();
               if (typeof MembersPortal.renderMembersDirectory === "function") MembersPortal.renderMembersDirectory();
               if (typeof MembersPortal.renderTasks === "function") MembersPortal.renderTasks();
             }
-            if (window.TeacherPortal) {
+            if (_isRealEngine(window.TeacherPortal)) {
               if (typeof TeacherPortal.renderTeacherDashboard === "function") TeacherPortal.renderTeacherDashboard();
             }
             if (typeof updateAuthUI === "function") updateAuthUI();
           }
         })
         .catch(() => {});
-    }
-  }, 15000);
+      }
+    }, 15000);
+  }
 });
 
 // Dinamik Hash dəyişməsinə nəzarət (URL-ə birbaşa #president-portal yazılarsa qoruma)
@@ -2463,12 +2516,17 @@ window.addEventListener("hashchange", () => {
   navigateTo(hash);
 });
 
-// Strict Horizontal Scroll Clamping across all devices, viewports & zoom levels
+// Lightweight Horizontal Scroll Guard (avoids layout-thrashing scrollLeft reads on every frame)
+let _scrollClampQueued = false;
 window.addEventListener("scroll", () => {
-  if (window.scrollX !== 0 || document.documentElement.scrollLeft !== 0 || document.body.scrollLeft !== 0) {
-    window.scrollTo(0, window.scrollY);
-    document.documentElement.scrollLeft = 0;
-    document.body.scrollLeft = 0;
+  if (window.scrollX !== 0 && !_scrollClampQueued) {
+    _scrollClampQueued = true;
+    requestAnimationFrame(() => {
+      _scrollClampQueued = false;
+      if (window.scrollX !== 0) {
+        window.scrollTo(0, window.scrollY);
+      }
+    });
   }
 }, { passive: true });
 
@@ -2526,8 +2584,8 @@ function navigateTo(sectionId) {
     return;
   }
 
-  // Teacher portal: seamlessly open gateway or dashboard
-  if (sectionId === "teacher-portal" && window.TeacherPortal) {
+  // Teacher portal: seamlessly open gateway or dashboard (only when already hydrated)
+  if (sectionId === "teacher-portal" && _isRealEngine(window.TeacherPortal)) {
     TeacherPortal.renderTeacherDashboard();
   }
 
@@ -2655,64 +2713,84 @@ function navigateTo(sectionId) {
     if (canonEl) canonEl.setAttribute("href", metaInfo.canonical);
   }
 
-  // Refresh dynamic portals on navigate
-  if (sectionId === "president-portal" && window.PresidentPortal) {
-    PresidentPortal.renderMetrics();
-    PresidentPortal.renderApplicationsTable();
-    if (PresidentPortal.renderTasksList) PresidentPortal.renderTasksList();
-                if (PresidentPortal.renderAcademicSupervision) PresidentPortal.renderAcademicSupervision();
-    if (PresidentPortal.renderAcademicSupervision) PresidentPortal.renderAcademicSupervision();
-    if (PresidentPortal.renderMembersAccountsTable) PresidentPortal.renderMembersAccountsTable();
-    if (PresidentPortal.renderTeachersAccountsTable) PresidentPortal.renderTeachersAccountsTable();
-    if (PresidentPortal.renderProfileChangeLog) PresidentPortal.renderProfileChangeLog();
-    if (PresidentPortal.renderMemberCustomTasks) PresidentPortal.renderMemberCustomTasks();
-    if (PresidentPortal.renderMemberNotes) PresidentPortal.renderMemberNotes();
-    if (PresidentPortal.renderEventsTable) PresidentPortal.renderEventsTable();
-    if (PresidentPortal.startAutoSync) PresidentPortal.startAutoSync();
-    else if (PresidentPortal.syncFromCloud) PresidentPortal.syncFromCloud(true);
-    if (typeof PresidentPortal.fetchFromFormSubmitApi === "function") {
-      PresidentPortal.fetchFromFormSubmitApi(null, true);
+  // Hydrate lazy feature modules on demand and refresh the target section cleanly
+  const renderSectionPortals = () => {
+    if (sectionId === "president-portal" && _isRealEngine(window.PresidentPortal)) {
+      PresidentPortal.renderMetrics();
+      PresidentPortal.renderApplicationsTable();
+      if (PresidentPortal.renderTasksList) PresidentPortal.renderTasksList();
+      if (PresidentPortal.renderAcademicSupervision) PresidentPortal.renderAcademicSupervision();
+      if (PresidentPortal.renderMembersAccountsTable) PresidentPortal.renderMembersAccountsTable();
+      if (PresidentPortal.renderTeachersAccountsTable) PresidentPortal.renderTeachersAccountsTable();
+      if (PresidentPortal.renderProfileChangeLog) PresidentPortal.renderProfileChangeLog();
+      if (PresidentPortal.renderMemberCustomTasks) PresidentPortal.renderMemberCustomTasks();
+      if (PresidentPortal.renderMemberNotes) PresidentPortal.renderMemberNotes();
+      if (PresidentPortal.renderEventsTable) PresidentPortal.renderEventsTable();
+      if (PresidentPortal.startAutoSync) PresidentPortal.startAutoSync();
+      else if (PresidentPortal.syncFromCloud) PresidentPortal.syncFromCloud(true);
+      if (typeof PresidentPortal.fetchFromFormSubmitApi === "function") {
+        PresidentPortal.fetchFromFormSubmitApi(null, true);
+      }
+    } else if (_isRealEngine(window.PresidentPortal) && PresidentPortal.stopAutoSync) {
+      PresidentPortal.stopAutoSync();
     }
-  } else if (window.PresidentPortal && PresidentPortal.stopAutoSync) {
-    PresidentPortal.stopAutoSync();
-  }
-  if (sectionId === "members-portal" && window.MembersPortal) {
-    if (MembersPortal.renderMemberDashboard) {
-      MembersPortal.renderMemberDashboard();
-    } else {
-      if (MembersPortal.renderTasks) MembersPortal.renderTasks();
-      MembersPortal.renderDiscussions();
-      MembersPortal.renderProgressTracker();
+    if (sectionId === "members-portal" && _isRealEngine(window.MembersPortal)) {
+      if (MembersPortal.renderMemberDashboard) {
+        MembersPortal.renderMemberDashboard();
+      } else {
+        if (MembersPortal.renderTasks) MembersPortal.renderTasks();
+        MembersPortal.renderDiscussions();
+        MembersPortal.renderProgressTracker();
+      }
+      if (typeof MembersPortal.renderMembersDirectory === "function") {
+        MembersPortal.renderMembersDirectory();
+      }
+      if (typeof MembersPortal.renderTeachersDirectory === "function") {
+        MembersPortal.renderTeachersDirectory();
+      }
     }
-    if (typeof MembersPortal.renderMembersDirectory === "function") {
-      MembersPortal.renderMembersDirectory();
+    if (sectionId === "teacher-portal" && _isRealEngine(window.TeacherPortal)) {
+      TeacherPortal.renderTeacherDashboard();
     }
-    if (typeof MembersPortal.renderTeachersDirectory === "function") {
-      MembersPortal.renderTeachersDirectory();
+    if (sectionId === "collaborators" && _isRealEngine(window.CollaboratorsEngine)) {
+      CollaboratorsEngine.renderCollaborators();
     }
-  }
-  if (sectionId === "teacher-portal" && window.TeacherPortal) {
-    TeacherPortal.renderTeacherDashboard();
-  }
-  if (sectionId === "collaborators" && window.CollaboratorsEngine) {
-    CollaboratorsEngine.renderCollaborators();
-  }
-  if (sectionId === "resources" && window.ResourcesEngine) {
-    ResourcesEngine.renderResourcesGrid();
-  }
-  if (sectionId === "biomeet" && window.BioMeetEngine) {
-    BioMeetEngine.renderRoomsList();
-    BioMeetEngine.renderMeetings();
-    BioMeetEngine.renderRecordingsArchive();
-    BioMeetEngine.updateLocalParticipantUI();
-    BioMeetEngine.announceRoomPresence();
-  }
+    if (sectionId === "resources" && _isRealEngine(window.ResourcesEngine)) {
+      ResourcesEngine.renderResourcesGrid();
+    }
+    if (sectionId === "biomeet" && _isRealEngine(window.BioMeetEngine)) {
+      BioMeetEngine.renderRoomsList();
+      BioMeetEngine.renderMeetings();
+      BioMeetEngine.renderRecordingsArchive();
+      BioMeetEngine.updateLocalParticipantUI();
+      BioMeetEngine.announceRoomPresence();
+    }
+    if (sectionId === "biotools" && _isRealEngine(window.BioconductorEngine)) {
+      if (!window.BioconductorEngine._initialized) {
+        window.BioconductorEngine._initialized = true;
+        window.BioconductorEngine.init();
+      }
+      if (typeof initBioToolsView === "function" && !window._bioToolsBound) {
+        window._bioToolsBound = true;
+        initBioToolsView();
+      }
+    }
+    // Bilingual translation re-sync on navigation (only when English active)
+    if (window.CarboxMolI18n && window.CarboxMolI18n.getLanguage() === "en") {
+      if (window.CMSS && window.CMSS.scheduler) {
+        window.CMSS.scheduler.scheduleFrame("i18n-nav-sync", () => window.CarboxMolI18n.setLanguage("en"));
+      } else {
+        setTimeout(() => window.CarboxMolI18n.setLanguage("en"), 20);
+      }
+    }
+  };
 
-  // Bilingual translation re-sync on navigation
-  if (window.CarboxMolI18n && window.CarboxMolI18n.getLanguage() === 'en') {
-    setTimeout(function() {
-      window.CarboxMolI18n.setLanguage('en');
-    }, 20);
+  if (window.CMSS && window.CMSS.router) {
+    window.CMSS.router.hydrateSection(sectionId).then(renderSectionPortals).catch((err) => {
+      console.error(`[CMSS:Router] Hydration error for "${sectionId}":`, err);
+    });
+  } else {
+    renderSectionPortals();
   }
 }
 window.navigateTo = navigateTo;
@@ -2785,6 +2863,13 @@ async function openDocumentPreview(docId) {
   const data = getClubData();
   const doc = (data.documents || []).find(d => d.id === docId);
   if (!doc) return;
+
+  // Lazy-load 163 KB doc-contents.js ONLY on first document preview click
+  if (!window.DOCUMENT_CONTENTS && window.CMSS && window.CMSS.loader) {
+    try {
+      await window.CMSS.loader.load("doc-contents");
+    } catch (e) {}
+  }
 
   const keyMap = {
     "01_erize": "01_Muraciet_Erizesi",
@@ -3955,7 +4040,8 @@ window.renderEvents = initEventsView;
 
 // Interactive Bio-Tools UI Engine
 function initBioToolsView() {
-  if (window.BioconductorEngine && typeof window.BioconductorEngine.init === "function") {
+  if (_isRealEngine(window.BioconductorEngine) && typeof window.BioconductorEngine.init === "function" && !window.BioconductorEngine._initialized) {
+    window.BioconductorEngine._initialized = true;
     window.BioconductorEngine.init();
   }
 
@@ -3964,18 +4050,23 @@ function initBioToolsView() {
   const sampleSelect = document.getElementById("sampleSeqSelect");
   const clearBtn = document.getElementById("btnClearDna");
 
-  if (!input || !analyzeBtn) return;
+  if (!input || !analyzeBtn || typeof BioSequenceAnalyzer === "undefined") return;
+  if (input.dataset.cmssBound === "true") return;
+  input.dataset.cmssBound = "true";
+  window._bioToolsBound = true;
 
   // Auto analyze initial value
   runAnalysis();
 
   analyzeBtn.addEventListener("click", runAnalysis);
 
-  input.addEventListener("input", () => {
-    // Debounced live calculation
-    clearTimeout(window.bioDebounce);
-    window.bioDebounce = setTimeout(runAnalysis, 300);
-  });
+  const debouncedAnalyze = (window.CMSS && window.CMSS.scheduler)
+    ? window.CMSS.scheduler.debounce(runAnalysis, 180)
+    : (() => {
+        clearTimeout(window.bioDebounce);
+        window.bioDebounce = setTimeout(runAnalysis, 180);
+      });
+  input.addEventListener("input", debouncedAnalyze);
 
   if (clearBtn) {
     clearBtn.addEventListener("click", () => {
@@ -3995,6 +4086,7 @@ function initBioToolsView() {
     });
   }
 }
+window.initBioToolsView = initBioToolsView;
 
 function runAnalysis() {
   const input = document.getElementById("dnaInput");
@@ -4551,8 +4643,8 @@ function initApplicationForm() {
       showToast(`Təbriklər, ${fullName}! Üzvlük qeydiyyatınız tamamlandı və Sədr panelinə göndərildi!`, "success");
     }
 
-    // Refresh president table if active
-    if (window.PresidentPortal) {
+    // Refresh president table only if PresidentPortal is already loaded
+    if (_isRealEngine(window.PresidentPortal)) {
       PresidentPortal.renderMetrics();
       PresidentPortal.renderApplicationsTable();
       if (PresidentPortal.renderMembersAccountsTable) PresidentPortal.renderMembersAccountsTable();

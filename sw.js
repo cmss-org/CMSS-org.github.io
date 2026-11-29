@@ -1,92 +1,40 @@
-// CarboxMol Scientific Society (CMSS) - PWA Service Worker (Oflayn və Canlı Sinxronizasiya Mühərriki)
-// Versiya: 3.0.1
- 
-const CACHE_VERSION = 'cmss-scientific-society-v3.0.1';
+// CarboxMol Scientific Society (CMSS) - PWA Service Worker (v4.0.0 Lean App Shell + On-Demand Runtime Cache)
+// Versiya: 4.0.0
+
+const CACHE_VERSION = 'cmss-scientific-society-v4.0.0';
 const CORE_CACHE = `core-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 
-// Oflayn rejim üçün ilkin keşlənəcək əsas fayllar (App Shell)
+// Lean App Shell ONLY — installs in <1s without flooding first-visit bandwidth;
+// heavy feature modules (3Dmol, BioMeet, Bioconductor, Portals, PDFs, Photos) cache on demand in RUNTIME_CACHE.
 const PRECACHE_ASSETS = [
   './',
   './index.html',
-  './sitemap.xml',
-  './robots.txt',
   './404.html',
-  './biotools/index.html',
-  './curriculum/index.html',
-  './documents/index.html',
-  './events/index.html',
-  './collaborators/index.html',
-  './biomeet/index.html',
-  './register/index.html',
+  './manifest.webmanifest',
+  './version.json',
+  './css/tailwind.min.css',
   './css/style.css',
-  './js/app.js',
+  './js/core/event-bus.js',
+  './js/core/task-scheduler.js',
+  './js/core/perf-monitor.js',
+  './js/core/module-loader.js',
+  './js/core/state-store.js',
+  './js/core/search-engine.js',
+  './js/core/cloud-sync.js',
+  './js/core/router.js',
   './js/data.js',
   './js/db.js',
   './js/security.js',
-  './js/canvas.js',
-  './js/bio-tools.js',
-  './js/bioconductor.js',
-  './js/collaborators.js',
-  './js/biomeet.js',
-  './js/members.js',
-  './js/teacher.js',
-  './js/president.js',
-  './js/doc-contents.js',
-  './js/pwa.js',
-  './js/i18n.js',
-  './js/bio-analysis.js',
-  './js/resources.js',
+  './js/app.js',
   './js/seo-responsive-engine.js',
-  './presentation.html',
-  './version.json',
+  './js/i18n.js',
+  './js/pwa.js',
   './favicon.ico',
   './favicon-32x32.png',
-  './favicon-16x16.png',
-  './apple-touch-icon.png',
   './assets/images/cmss_logo.png',
   './assets/images/backgrounds/cmss-seal-bg-1x.avif',
-  './assets/images/backgrounds/cmss-seal-bg-1x.webp',
-  './assets/images/backgrounds/cmss-seal-bg-2x.webp',
-  './assets/images/backgrounds/cmss-seal-bg-1x.png',
-  './assets/images/president.jpg',
-  './assets/images/announcements/free-trainings-coming-soon.png',
-  './assets/images/announcements/coordinator-recruitment.png',
-  './assets/images/announcements/coordinator-recruitment-linkedin.png',
-  './assets/images/events/techbrains_2026_stage_presentation.jpg',
-  './assets/images/events/techbrains_2026_speaker_badge.jpg',
-  './assets/images/events/techbrains_2026_conference_hall.jpg',
-  './assets/images/events/techbrains_2026_banner_participants.jpg',
-  './assets/images/events/techbrains_2026_group_campus.jpg',
-  './assets/images/events/techbrains_2026_slide_speaker.jpg',
-  './assets/images/events/techbrains_2026_slide_carboxmol.jpg',
-  './assets/images/events/garib_murshudov_seminar_group.jpg',
-  './assets/images/events/garib_murshudov_seminar_president.jpg',
-  './assets/images/events/garib_murshudov_seminar_member1.jpg',
-  './assets/images/events/garib_murshudov_seminar_member2.jpg',
-  './assets/icons/apple-touch-icon.png',
-  './assets/icons/icon-192.png',
-  './assets/icons/icon-512.png',
-  './assets/icons/icon-maskable-192.png',
-  './assets/icons/icon-maskable-512.png',
-  './assets/audio/guide/step1.mp3',
-  './assets/audio/guide/step2.mp3',
-  './assets/audio/guide/step3.mp3',
-  './assets/audio/guide/step4.mp3',
-  './manifest.webmanifest',
-  './manifest.json',
-  // Sənəd və Tədris Resursları (Bütün Rəsmi CMSS Sənədlər Paketi)
-  './docs/01_Muraciet_Erizesi.pdf',
-  './docs/02_Esasname.pdf',
-  './docs/03_Teshkilati_Struktur.pdf',
-  './docs/04_Illik_Fealiyyet_Plani_ve_Sillabus.pdf',
-  './docs/05_Uzvluk_Formasi.pdf',
-  './docs/06_Elm_ve_Tedris_Koordinatoru_Vezife_Telimati.pdf',
-  './docs/07_Teshkilat_ve_Media_Koordinatoru_Vezife_Telimati.pdf',
-  './docs/WCU_Bioinformatika_Klubu_Tam_Paket.pdf',
-  // Əsas CDN resursları
-  'https://cdn.tailwindcss.com',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'
+  './assets/images/backgrounds/cmss-seal-bg-1x.webp'
 ];
 
 // 1. QURAŞDIRMA (INSTALL)

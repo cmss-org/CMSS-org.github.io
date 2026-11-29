@@ -156,7 +156,11 @@
 
     if (observer) observer.disconnect();
 
-    walkAndTranslate(document.body, lang);
+    if (window.CMSS && window.CMSS.scheduler && typeof window.CMSS.scheduler.runChunked === 'function') {
+      walkAndTranslateChunked(document.body, lang);
+    } else {
+      walkAndTranslate(document.body, lang);
+    }
 
     if (lang === 'en') {
       document.title = "CarboxMol Scientific Society (CMSS) | Computational Structural Biology & Genomics";
@@ -165,11 +169,70 @@
     }
 
     updateToggleButtons(lang);
-    startObserver();
+    // Only run DOM MutationObserver when English mode is active (0% CPU overhead in default AZ mode)
+    if (lang === 'en') {
+      startObserver();
+    }
 
     window.dispatchEvent(new CustomEvent('carboxmol:languageChanged', {
       detail: { lang: lang }
     }));
+  }
+
+  async function walkAndTranslateChunked(root, targetLang) {
+    if (!root) return;
+    isTranslating = true;
+    try {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          var parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          var tag = parent.tagName.toLowerCase();
+          if (tag === 'script' || tag === 'style' || tag === 'pre' || tag === 'code') return NodeFilter.FILTER_REJECT;
+          if (parent.hasAttribute('data-no-translate')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      var node;
+      var nodesToUpdate = [];
+      while ((node = walker.nextNode())) {
+        nodesToUpdate.push(node);
+      }
+
+      await window.CMSS.scheduler.runChunked(nodesToUpdate, function (n) {
+        if (targetLang === 'en') {
+          if (typeof n._orig_az === 'undefined') n._orig_az = n.nodeValue;
+          var trans = translateText(n._orig_az);
+          if (trans !== n._orig_az) n.nodeValue = trans;
+        } else if (typeof n._orig_az !== 'undefined') {
+          n.nodeValue = n._orig_az;
+        }
+      }, { budgetMs: 40 });
+
+      var elements = root.querySelectorAll ? Array.from(root.querySelectorAll('[placeholder], [title], [aria-label], input[type="button"], input[type="submit"]')) : [];
+      var attrs = ['placeholder', 'title', 'aria-label', 'value'];
+      await window.CMSS.scheduler.runChunked(elements, function (el) {
+        if (el.hasAttribute('data-no-translate')) return;
+        for (var a = 0; a < attrs.length; a++) {
+          var attr = attrs[a];
+          if (!el.hasAttribute(attr)) continue;
+          var val = el.getAttribute(attr);
+          if (!val || !val.trim()) continue;
+          if (targetLang === 'en') {
+            if (!el.hasAttribute('data-az-' + attr)) el.setAttribute('data-az-' + attr, val);
+            var orig = el.getAttribute('data-az-' + attr);
+            var tr = translateText(orig);
+            if (tr !== orig) el.setAttribute(attr, tr);
+          } else if (el.hasAttribute('data-az-' + attr)) {
+            el.setAttribute(attr, el.getAttribute('data-az-' + attr));
+          }
+        }
+      }, { budgetMs: 40 });
+    } finally {
+      isTranslating = false;
+    }
   }
 
   function toggleLanguage() {
@@ -177,29 +240,50 @@
     setLanguage(nextLang);
   }
 
+  var pendingAddedNodes = new Set();
+
   function startObserver() {
-    if (!window.MutationObserver) return;
+    if (!window.MutationObserver || currentLang !== 'en') return;
     if (observer) observer.disconnect();
 
     observer = new MutationObserver(function (mutations) {
-      if (isTranslating || currentLang === 'az') return;
+      if (isTranslating || currentLang !== 'en') return;
 
       for (var i = 0; i < mutations.length; i++) {
         var m = mutations[i];
         if (m.type === 'childList') {
           for (var j = 0; j < m.addedNodes.length; j++) {
-            var added = m.addedNodes[j];
-            if (added.nodeType === Node.ELEMENT_NODE) {
-              walkAndTranslate(added, 'en');
-            } else if (added.nodeType === Node.TEXT_NODE) {
-              if (typeof added._orig_az === 'undefined') {
-                added._orig_az = added.nodeValue;
-              }
-              var tr = translateText(added._orig_az);
-              if (tr !== added._orig_az) added.nodeValue = tr;
-            }
+            pendingAddedNodes.add(m.addedNodes[j]);
           }
         }
+      }
+
+      if (pendingAddedNodes.size === 0) return;
+
+      var flush = function () {
+        if (currentLang !== 'en' || pendingAddedNodes.size === 0) {
+          pendingAddedNodes.clear();
+          return;
+        }
+        var batch = Array.from(pendingAddedNodes);
+        pendingAddedNodes.clear();
+        for (var k = 0; k < batch.length; k++) {
+          var added = batch[k];
+          if (!added.isConnected) continue;
+          if (added.nodeType === Node.ELEMENT_NODE) {
+            walkAndTranslate(added, 'en');
+          } else if (added.nodeType === Node.TEXT_NODE) {
+            if (typeof added._orig_az === 'undefined') added._orig_az = added.nodeValue;
+            var tr = translateText(added._orig_az);
+            if (tr !== added._orig_az) added.nodeValue = tr;
+          }
+        }
+      };
+
+      if (window.CMSS && window.CMSS.scheduler) {
+        window.CMSS.scheduler.scheduleFrame('i18n-mutation-flush', flush);
+      } else {
+        requestAnimationFrame(flush);
       }
     });
 
@@ -264,8 +348,6 @@
     updateToggleButtons(currentLang);
     if (currentLang === 'en') {
       setLanguage('en');
-    } else {
-      startObserver();
     }
   }
 

@@ -201,31 +201,31 @@ input, select, textarea {
   box-shadow: 0 0 35px -5px rgba(6, 182, 212, 0.25);
 }
 
-/* Subtle Animated Background Gradients (Containment Guaranteed) */
+/* Subtle GPU-Free Ambient Background Gradients (Zero blur() shader pass) */
 .gradient-blob {
   position: absolute;
-  filter: blur(80px);
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.15;
+  opacity: 0.24;
   max-width: 100vw;
+  contain: strict;
 }
 
 .blob-1 {
-  width: min(450px, 90vw);
-  height: min(450px, 90vw);
-  background: radial-gradient(circle, #10b981 0%, transparent 70%);
-  top: -60px;
-  left: -60px;
+  width: min(560px, 95vw);
+  height: min(560px, 95vw);
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.34) 0%, rgba(16, 185, 129, 0.08) 42%, transparent 72%);
+  top: -120px;
+  left: -120px;
 }
 
 .blob-2 {
-  width: min(480px, 90vw);
-  height: min(480px, 90vw);
-  background: radial-gradient(circle, #06b6d4 0%, transparent 70%);
-  top: 20%;
-  right: -60px;
+  width: min(600px, 95vw);
+  height: min(600px, 95vw);
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.32) 0%, rgba(6, 182, 212, 0.08) 42%, transparent 72%);
+  top: 16%;
+  right: -120px;
 }
 
 /* Animations */
@@ -555,9 +555,6 @@ input, select, textarea {
 
 body {
   background-color: #081216 !important;
-  background-image: radial-gradient(ellipse 88% 76% at 50% 46%, #0f2026 0%, #091418 58%, #040a0d 100%) !important;
-  background-image: radial-gradient(ellipse 88% 76% at 50% 46% var(--in-oklab), #0f2026 0%, #091418 58%, #040a0d 100%) !important;
-  background-attachment: fixed;
   color: #e2e8f0 !important;
 }
 
@@ -566,7 +563,8 @@ main, footer {
   z-index: 10;
 }
 
-/* Global Seamless CarboxMol Scientific Society (CMSS) Crest Watermark Backdrop */
+/* Global Seamless CarboxMol Scientific Society (CMSS) Crest Watermark Backdrop
+   Fixed GPU-composited layer avoids body background-attachment: fixed scroll repaints */
 #siteCmssBackdrop {
   position: fixed;
   inset: 0;
@@ -577,6 +575,10 @@ main, footer {
   pointer-events: none;
   z-index: 0;
   isolation: isolate;
+  contain: strict;
+  background-color: #081216;
+  background-image: radial-gradient(ellipse 88% 76% at 50% 46%, #0f2026 0%, #091418 58%, #040a0d 100%);
+  background-image: radial-gradient(ellipse 88% 76% at 50% 46% var(--in-oklab), #0f2026 0%, #091418 58%, #040a0d 100%);
 }
 
 .cmss-bg-main {
@@ -697,14 +699,15 @@ button[class*="bg-rose-600"], button[class*="bg-rose-600"] *,
 
 /* 2. THREE-TIER OPTICAL SMOKED-GLASS SURFACES */
 
-/* Tier 2: Primary Frosted Glass Panels (Protein softly visible through smoked glass) */
+/* Tier 2: Primary Frosted Glass Panels (GPU-tuned optical smoked glass) */
 .glass-panel {
-  background: rgba(11, 21, 26, 0.66) !important;
-  background: linear-gradient(155deg var(--in-oklab), rgba(11, 22, 27, 0.68) 0%, rgba(10, 19, 24, 0.62) 100%) !important;
-  backdrop-filter: blur(10px) saturate(1.34) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(1.34) !important;
+  background: rgba(11, 21, 26, 0.72) !important;
+  background: linear-gradient(155deg var(--in-oklab), rgba(11, 22, 27, 0.74) 0%, rgba(10, 19, 24, 0.68) 100%) !important;
+  backdrop-filter: blur(8px) saturate(1.22) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.22) !important;
   border: 1px solid rgba(56, 189, 248, 0.22) !important;
   box-shadow: var(--glass-shadow), var(--glass-specular) !important;
+  contain: layout style;
 }
 
 /* Tier 3: Nested cards & inner boxes inside glass panels */
@@ -1929,6 +1932,77 @@ details.portal-accordion .portal-accordion-body {
   color: #ffffff !important;
   background-color: rgba(30, 41, 59, 0.92) !important;
 }
+
+/* ========================================================
+   18. CMSS v4.0.0 CONTENT-VISIBILITY & ADAPTIVE GPU TIERS
+   Zero-jank rendering on all computers, tablets & phones.
+   ======================================================== */
+
+/* Isolate WebGL Studio layout/style without applying content-visibility above the fold on desktop */
+#molStudioWrapper {
+  contain: layout style;
+}
+
+/* Defer rendering strictly on heavy BELOW-THE-FOLD blocks (paired with contain-intrinsic-size) */
+#garibSeminarShowcase,
+#techbrains2026Showcase {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 520px;
+}
+
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 380px;
+}
+
+.event-photo-card {
+  contain: layout style paint;
+}
+
+/* Balanced Tier (<= 4 CPU cores / <= 4 GB RAM): reduce blur pass overhead */
+html[data-perf-tier="balanced"] .glass-panel,
+html[data-perf-tier="balanced"] main > section.app-section > div.border-b:first-child,
+html[data-perf-tier="balanced"] .responsive-table-wrapper,
+html[data-perf-tier="balanced"] #garibSeminarShowcase,
+html[data-perf-tier="balanced"] #techbrains2026Showcase,
+html[data-perf-tier="balanced"] #academicResourcesBanner,
+html[data-perf-tier="balanced"] #curriculumTeamworkBanner,
+html[data-perf-tier="balanced"] #registrationRoleCategoryBox {
+  backdrop-filter: blur(5px) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+}
+
+/* Lite Tier (<= 2 cores, <= 2 GB RAM, Save-Data, or Reduced Motion): zero backdrop-filter GPU passes */
+html[data-perf-tier="lite"] .glass-panel,
+html[data-perf-tier="lite"] .glass-nav,
+html[data-perf-tier="lite"] #mobileBottomNav,
+html[data-perf-tier="lite"] #mobileMenu,
+html[data-perf-tier="lite"] footer,
+html[data-perf-tier="lite"] main > section.app-section > div.border-b:first-child,
+html[data-perf-tier="lite"] .responsive-table-wrapper,
+html[data-perf-tier="lite"] #garibSeminarShowcase,
+html[data-perf-tier="lite"] #techbrains2026Showcase,
+html[data-perf-tier="lite"] #academicResourcesBanner,
+html[data-perf-tier="lite"] #curriculumTeamworkBanner,
+html[data-perf-tier="lite"] #registrationRoleCategoryBox {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(10, 19, 24, 0.94) !important;
+}
+
+html[data-perf-tier="lite"] .gradient-blob {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-pulse-subtle,
+  .animate-spin-slow,
+  .animate-bounce {
+    animation: none !important;
+  }
+}
+
 
 
 
