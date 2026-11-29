@@ -1,13 +1,75 @@
 {
   "registryVersion": "3.0.0",
-  "lastUpdated": "2026-11-29T10:18:00+04:00",
+  "lastUpdated": "2026-11-29T16:02:07.719Z",
   "approvedBy": "Süleyman Hacızadə (CMSS Sədri)",
   "autoSyncEnabled": true,
-  "totalApprovedMembers": 81,
-  "totalApplications": 81,
-  "totalPendingApplications": 2,
+  "totalApprovedMembers": 83,
+  "totalApplications": 83,
+  "totalPendingApplications": 0,
   "totalTeachers": 4,
   "members": [
+    {
+      "id": "mem-1129-gyagubova",
+      "fullName": "Gülüstan Yaqubova (Əhsən qızı)",
+      "username": "gyagubova",
+      "email": "gulustan.yaqubova2025@khazar.org",
+      "phone": "+994 10 316 65 08",
+      "password": "Gulustan2008.",
+      "role": "Klub Üzvü",
+      "university": "(WCU) - Yüksək Texnologiyalar və Təbiət Elmləri Məktəbi",
+      "faculty": "(WCU) - Yüksək Texnologiyalar və Təbiət Elmləri Məktəbi",
+      "major": "Biotexnologiya",
+      "course": "Bakalavr (II kurs)",
+      "joinDate": "2026-11-29",
+      "registeredAt": "2026-11-29",
+      "status": "Aktiv",
+      "photo": "",
+      "profileUrl": "",
+      "studyLang": "Azərbaycan bölməsi",
+      "gpa": "",
+      "skills": [
+        "Python",
+        "Bioinformatika"
+      ],
+      "tools": [],
+      "bioTools": [],
+      "motivation": "",
+      "yearGoal": "",
+      "customTasks": [],
+      "notes": [],
+      "lastProfileEditedAt": ""
+    },
+    {
+      "id": "mem-1129-biofaynur",
+      "fullName": "Aynur Əsədova (Natiq)",
+      "username": "biofaynur.",
+      "email": "aynur.asadova.natig@bsu.edu.az",
+      "phone": "0503117809",
+      "password": "Biof2026.",
+      "role": "Klub Üzvü",
+      "university": "Bakı Dövlət Universiteti (BDU)",
+      "faculty": "Bakı Dövlət Universiteti (BDU)",
+      "major": "Bioinformatika",
+      "course": "Magistratura",
+      "joinDate": "2026-11-29",
+      "registeredAt": "2026-11-29",
+      "status": "Aktiv",
+      "photo": "",
+      "profileUrl": "",
+      "studyLang": "Azərbaycan bölməsi",
+      "gpa": "",
+      "skills": [
+        "Python",
+        "Bioinformatika"
+      ],
+      "tools": [],
+      "bioTools": [],
+      "motivation": "",
+      "yearGoal": "",
+      "customTasks": [],
+      "notes": [],
+      "lastProfileEditedAt": ""
+    },
     {
       "id": "mem-1118-esmira94",
       "fullName": "Qasımzadə Esmira (Eyler)",
@@ -2397,6 +2459,85 @@
     }
   ],
   "applications": [
+    {
+      "id": "app-1129-gyagubova",
+      "memberId": "mem-1129-gyagubova",
+      "isTeacher": false,
+      "regRoleType": "student",
+      "fullName": "Gülüstan Yaqubova (Əhsən qızı)",
+      "email": "gulustan.yaqubova2025@khazar.org",
+      "phone": "+994 10 316 65 08",
+      "username": "gyagubova",
+      "password": "Gulustan2008.",
+      "photo": "",
+      "profileUrl": "https://www.linkedin.com/in/gulustan-yagubova-3052b2446?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+      "university": "Qərbi Kaspi Universiteti (WCU)",
+      "faculty": "(WCU) - Yüksək Texnologiyalar və Təbiət Elmləri Məktəbi",
+      "major": "Biotexnologiya",
+      "course": "Bakalavr (II kurs)",
+      "studyLang": "İngilis bölməsi",
+      "gpa": "82",
+      "programmingSkill": "Heç biri (Sıfırdan öyrənmək istəyirəm)",
+      "tools": [
+        "Python"
+      ],
+      "bioTools": [],
+      "bioKnowledge": "Orta səviyyədə anlayışım var (Ümumi universitet biologiyası)",
+      "osType": "Windows",
+      "researchTracks": [
+        "Genomika və NGS Analizi",
+        "Struktur Biologiyası və Dərman Dizaynı",
+        "Süni İntellekt və Biotibb ML"
+      ],
+      "roleInterest": "Tədqiqatçı / Layihə və Hakaton Komandası Üzvü",
+      "weeklyTime": "Həftədə 2–4 saat",
+      "motivation": "Bu klub, xüsusilə, Biotexnologiya sahəsində təhsil alan tələbələr üçün yaradılmış azsaylı fürsətlərdən biridir, mən də bu klubun üzvü olub yeni tərcübə biliklər əldə edib ixtisaslaşmaq istəyirəm",
+      "yearGoal": "Google scholarda elmi məqalələr paylaşmaq, Biotexnologiya sahəsində bilik və təcrübələrimi artırmaq",
+      "dateApplied": "2026-11-29",
+      "status": "Təsdiqləndi",
+      "adminNotes": "Sayt qeydiyyat formu vasitəsilə daxil olmuş tələbə müraciəti (Sədr təsdiqi gözləyir).",
+      "approvedAt": "2026-11-29",
+      "approvedBy": "Süleyman Hacızadə (Klub Sədri)"
+    },
+    {
+      "id": "app-1795910150053",
+      "memberId": "mem-1129-biofaynur",
+      "isTeacher": false,
+      "fullName": "Aynur Əsədova (Natiq)",
+      "email": "aynur.asadova.natig@bsu.edu.az",
+      "phone": "0503117809",
+      "profileUrl": "",
+      "faculty": "Bakı Dövlət Universiteti (BDU)",
+      "major": "Bioinformatika",
+      "course": "Magistratura",
+      "studyLang": "Azərbaycan bölməsi",
+      "gpa": "",
+      "username": "biofaynur.",
+      "password": "Biof2026.",
+      "programmingSkill": "Heç biri (Sıfırdan öyrənmək istəyirəm)",
+      "tools": [
+        "Python"
+      ],
+      "bioTools": [
+        "NCBI / BLAST"
+      ],
+      "researchTracks": [
+        "Genomika və NGS Analizi",
+        "Struktur Biologiyası və Dərman Dizaynı",
+        "Transkriptomika və RNA-Seq",
+        "Süni İntellekt və Biotibb ML"
+      ],
+      "roleInterest": "Aktiv Tələbə / Təlim və Seminar İştirakçısı",
+      "weeklyTime": "Həftədə 4–6 saat",
+      "motivation": "Bioinformatika sahəsində özümü daha çox inkişaf etdirmək üçün.",
+      "yearGoal": "İxtisasım haqqında baza bilikləri yaxşı səviyyədə bilmək",
+      "dateApplied": "2026-11-29",
+      "status": "Təsdiqləndi",
+      "regRoleType": "student",
+      "approvedAt": "2026-11-29",
+      "approvedBy": "Süleyman Hacızadə (Klub Sədri)",
+      "photo": ""
+    },
     {
       "id": "app-1128-solo",
       "memberId": "mem-1128-solo",
@@ -5454,82 +5595,7 @@
       "approvedBy": "Süleyman Hacızadə (Klub Sədri)"
     }
   ],
-  "pendingApplications": [
-    {
-      "id": "app-1129-gyagubova",
-      "memberId": "mem-1129-gyagubova",
-      "isTeacher": false,
-      "regRoleType": "student",
-      "fullName": "Gülüstan Yaqubova (Əhsən qızı)",
-      "email": "gulustan.yaqubova2025@khazar.org",
-      "phone": "+994 10 316 65 08",
-      "username": "gyagubova",
-      "password": "Gulustan2008.",
-      "photo": "",
-      "profileUrl": "https://www.linkedin.com/in/gulustan-yagubova-3052b2446?utm_source=share_via&utm_content=profile&utm_medium=member_android",
-      "university": "Qərbi Kaspi Universiteti (WCU)",
-      "faculty": "(WCU) - Yüksək Texnologiyalar və Təbiət Elmləri Məktəbi",
-      "major": "Biotexnologiya",
-      "course": "Bakalavr (II kurs)",
-      "studyLang": "İngilis bölməsi",
-      "gpa": "82",
-      "programmingSkill": "Heç biri (Sıfırdan öyrənmək istəyirəm)",
-      "tools": [
-        "Python"
-      ],
-      "bioTools": [],
-      "bioKnowledge": "Orta səviyyədə anlayışım var (Ümumi universitet biologiyası)",
-      "osType": "Windows",
-      "researchTracks": [
-        "Genomika və NGS Analizi",
-        "Struktur Biologiyası və Dərman Dizaynı",
-        "Süni İntellekt və Biotibb ML"
-      ],
-      "roleInterest": "Tədqiqatçı / Layihə və Hakaton Komandası Üzvü",
-      "weeklyTime": "Həftədə 2–4 saat",
-      "motivation": "Bu klub, xüsusilə, Biotexnologiya sahəsində təhsil alan tələbələr üçün yaradılmış azsaylı fürsətlərdən biridir, mən də bu klubun üzvü olub yeni tərcübə biliklər əldə edib ixtisaslaşmaq istəyirəm",
-      "yearGoal": "Google scholarda elmi məqalələr paylaşmaq, Biotexnologiya sahəsində bilik və təcrübələrimi artırmaq",
-      "dateApplied": "2026-11-29",
-      "status": "Gözləyir",
-      "adminNotes": "Sayt qeydiyyat formu vasitəsilə daxil olmuş tələbə müraciəti (Sədr təsdiqi gözləyir)."
-    },
-    {
-      "id": "app-1795910150053",
-      "memberId": "mem-1795910150053",
-      "isTeacher": false,
-      "fullName": "Aynur Əsədova (Natiq)",
-      "email": "aynur.asadova.natig@bsu.edu.az",
-      "phone": "0503117809",
-      "profileUrl": "",
-      "faculty": "Bakı Dövlət Universiteti (BDU)",
-      "major": "Bioinformatika",
-      "course": "Magistratura",
-      "studyLang": "Azərbaycan bölməsi",
-      "gpa": "",
-      "username": "biofaynur.",
-      "password": "Biof2026.",
-      "programmingSkill": "Heç biri (Sıfırdan öyrənmək istəyirəm)",
-      "tools": [
-        "Python"
-      ],
-      "bioTools": [
-        "NCBI / BLAST"
-      ],
-      "researchTracks": [
-        "Genomika və NGS Analizi",
-        "Struktur Biologiyası və Dərman Dizaynı",
-        "Transkriptomika və RNA-Seq",
-        "Süni İntellekt və Biotibb ML"
-      ],
-      "roleInterest": "Aktiv Tələbə / Təlim və Seminar İştirakçısı",
-      "weeklyTime": "Həftədə 4–6 saat",
-      "motivation": "Bioinformatika sahəsində özümü daha çox inkişaf etdirmək üçün.",
-      "yearGoal": "İxtisasım haqqında baza bilikləri yaxşı səviyyədə bilmək",
-      "dateApplied": "2026-11-28",
-      "status": "Gözləyir",
-      "regRoleType": "student"
-    }
-  ],
+  "pendingApplications": [],
   "rejectedAppIds": [],
   "teachers": [
     {
@@ -5656,7 +5722,21 @@
     "yfske7NpWVfR",
     "oWjgVTCNK2mo",
     "K0JhPVxM9NiP",
-    "JUffvuMkocY0"
+    "JUffvuMkocY0",
+    "evt-1795936049587-cr3t5",
+    "evt-1795936050274-hdmi2",
+    "evt-1795936714977-wzkd0",
+    "evt-1795936715470-q2s62",
+    "evt-1795940280807-4qlil",
+    "evt-1795940281703-ufv5v",
+    "evt-1795944246094-q6v6w",
+    "evt-1795944246544-5m86b",
+    "evt-1795953466804-sbht6",
+    "evt-1795953467253-xtfe9",
+    "evt-1795956220677-yq2zf",
+    "evt-1795956221128-yu6oa",
+    "evt-1795956831645-uscdy",
+    "evt-1795956832088-dgz4e"
   ],
   "deletedIds": [
     "mem-fs-mirzzadbagdagul",
