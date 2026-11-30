@@ -43,14 +43,18 @@ const PresidentPortal = {
     const elPendingSubs = document.getElementById("metricPendingTaskReviews");
 
     const teachersTotal = canon ? canon.counts.teachersTotal : (data.teachers || []).length;
+    const approvedTeachers = canon
+      ? canon.counts.teachersApproved
+      : (data.teacherApplications || []).filter(a => a.status === "Təsdiqləndi" || a.status === "Aktiv").length;
     const pendingTeachers = canon ? canon.counts.teachersPending : (data.teacherApplications || []).filter(a => a.status === "Gözləyir").length;
+    const canonicalApprovedTotal = Math.max(approved, activeMembersCount);
 
     const elTotalTeachers = document.getElementById("metricTotalTeachers");
     const elPendingTeachers = document.getElementById("metricPendingTeachers");
 
     if (elTotal) elTotal.innerText = apps.length;
     if (elPending) elPending.innerText = pending;
-    if (elApproved) elApproved.innerText = Math.max(approved, activeMembersCount);
+    if (elApproved) elApproved.innerText = canonicalApprovedTotal;
     if (elEvents) elEvents.innerText = eventsCount;
 
     if (elTotalTasks) elTotalTasks.innerText = tasks.length;
@@ -64,7 +68,7 @@ const PresidentPortal = {
     const elSupTeachers = document.getElementById("supervisionStatTeachers");
     const elSupSubs = document.getElementById("supervisionStatSubmissions");
     const elSupPending = document.getElementById("supervisionStatPending");
-    if (elSupMembers) elSupMembers.innerText = Math.max(approved, activeMembersCount);
+    if (elSupMembers) elSupMembers.innerText = canonicalApprovedTotal;
     if (elSupTeachers) elSupTeachers.innerText = teachersTotal;
     if (elSupSubs) elSupSubs.innerText = totalSubmissions;
     if (elSupPending) elSupPending.innerText = pendingTaskReviews;
@@ -73,14 +77,19 @@ const PresidentPortal = {
     const elTeachAccCount = document.getElementById("presidentTeachersAccordionCount");
     const elTeachPendingBadge = document.getElementById("presidentTeachersPendingBadge");
     const elAppsPendingBadge = document.getElementById("presidentAppsAccordionPendingBadge");
-    if (elMemAccCount) elMemAccCount.innerText = `${members.length} Üzv`;
-    if (elTeachAccCount) elTeachAccCount.innerText = `${Math.max(teachers.length, approvedTeachers)} Müəllim`;
+    if (elMemAccCount) elMemAccCount.innerText = `${canonicalApprovedTotal} Üzv`;
+    if (elTeachAccCount) elTeachAccCount.innerText = `${Math.max(teachersTotal, approvedTeachers)} Müəllim`;
     if (elTeachPendingBadge) {
       elTeachPendingBadge.innerText = `${pendingTeachers} Gözləyir`;
       elTeachPendingBadge.classList.toggle("hidden", pendingTeachers === 0);
     }
     if (elAppsPendingBadge) {
       elAppsPendingBadge.innerText = pending > 0 ? `${pending} Gözləyir` : `${apps.length} Müraciət`;
+    }
+    const appFilterSelect = document.getElementById("appFilterStatus");
+    if (appFilterSelect) {
+      const allOpt = appFilterSelect.querySelector('option[value="all"]');
+      if (allOpt) allOpt.textContent = `Bütün Müraciətlər (Cəmi ${apps.length + teachersTotal})`;
     }
 
     if (typeof this.renderProfileChangeLog === "function") {
@@ -188,19 +197,27 @@ const PresidentPortal = {
     const currentFilter = this.currentAppFilterTab || "students";
 
     const data = getClubData();
+    const canon = (window.CMSS && window.CMSS.store && typeof window.CMSS.store.getCanonicalCollections === "function")
+      ? window.CMSS.store.getCanonicalCollections()
+      : null;
+
     data.deletedAppIds = data.deletedAppIds || [];
     data.deletedTeacherIds = data.deletedTeacherIds || [];
     const delApps = new Set(data.deletedAppIds);
     const delTeachers = new Set(data.deletedTeacherIds.map(x => String(x).toLowerCase()));
 
-    const rawStudentApps = (data.applications || []).filter(a => !delApps.has(a.id));
-    const rawTeacherApps = (data.teacherApplications || []).filter(ta => 
-      !delApps.has(ta.id) && 
-      !delTeachers.has(String(ta.id).toLowerCase()) &&
-      !delTeachers.has(String(ta.teacherId || '').toLowerCase()) &&
-      !delTeachers.has(String(ta.username || '').toLowerCase()) &&
-      !delTeachers.has(String(ta.email || '').toLowerCase())
-    );
+    const rawStudentApps = canon
+      ? canon.studentApplications
+      : (data.applications || []).filter(a => !delApps.has(a.id));
+    const rawTeacherApps = canon
+      ? canon.teacherApplications
+      : (data.teacherApplications || []).filter(ta => 
+          !delApps.has(ta.id) && 
+          !delTeachers.has(String(ta.id).toLowerCase()) &&
+          !delTeachers.has(String(ta.teacherId || '').toLowerCase()) &&
+          !delTeachers.has(String(ta.username || '').toLowerCase()) &&
+          !delTeachers.has(String(ta.email || '').toLowerCase())
+        );
 
     // Map teacher applications to standard structure
     const teacherApps = rawTeacherApps.map(ta => ({

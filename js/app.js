@@ -215,6 +215,314 @@ function _normalizePhoneKey(val) {
   return digits.slice(-9);
 }
 
+let _inFlightRegistryPromise = null;
+let _lastRegistryHydratedAt = 0;
+
+function paintCanonicalCounterBadges() {
+  if (typeof document === "undefined") return;
+  const canon = (window.CMSS && window.CMSS.store && typeof window.CMSS.store.getCanonicalCollections === "function")
+    ? window.CMSS.store.getCanonicalCollections()
+    : null;
+  if (!canon) return;
+
+  const c = canon.counts;
+  const canonicalApproved = Math.max(c.studentsApproved, c.activeMembersCount);
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = String(val);
+  };
+
+  setText("metricTotalApps", c.studentsTotal);
+  setText("metricPendingApps", c.studentsPending);
+  setText("metricApprovedMembers", canonicalApproved);
+  setText("metricTotalTeachers", c.teachersTotal);
+  setText("metricPendingTeachers", c.teachersPending);
+  setText("supervisionStatMembers", canonicalApproved);
+  setText("supervisionStatTeachers", c.teachersTotal);
+
+  setText("presidentMembersAccordionCount", `${canonicalApproved} Üzv`);
+  setText("presidentTeachersAccordionCount", `${Math.max(c.teachersTotal, c.teachersApproved)} Müəllim`);
+  const teachPendingBadge = document.getElementById("presidentTeachersPendingBadge");
+  if (teachPendingBadge) {
+    teachPendingBadge.innerText = `${c.teachersPending} Gözləyir`;
+    teachPendingBadge.classList.toggle("hidden", c.teachersPending === 0);
+  }
+  const appsPendingBadge = document.getElementById("presidentAppsAccordionPendingBadge");
+  if (appsPendingBadge) {
+    appsPendingBadge.innerText = c.studentsPending > 0 ? `${c.studentsPending} Gözləyir` : `${c.studentsTotal} Müraciət`;
+  }
+
+  setText("tabAppCountStudents", c.studentsTotal);
+  setText("tabAppCountTeachers", c.teachersTotal);
+  setText("tabAppCountAll", c.allTotal);
+  setText("tabAppCountPending", c.studentsPending);
+  setText("tabAppCountApproved", c.studentsApproved);
+  setText("tabAppCountRejected", c.studentsRejected);
+
+  const appFilterSelect = document.getElementById("appFilterStatus");
+  if (appFilterSelect) {
+    const allOpt = appFilterSelect.querySelector('option[value="all"]');
+    if (allOpt) allOpt.textContent = `Bütün Müraciətlər (Cəmi ${c.allTotal})`;
+  }
+
+  setText("membersDirectoryCount", `${canonicalApproved} Üzv`);
+}
+window.paintCanonicalCounterBadges = paintCanonicalCounterBadges;
+
+function reconcileOfficialRegistryData(data, regData) {
+  let updated = false;
+  if (!regData || typeof regData !== "object") return false;
+
+  const isNewerEdit = (incomingTs, localTs) => {
+    if (!incomingTs) return false;
+    if (!localTs) return true;
+    return Date.parse(incomingTs) > Date.parse(localTs);
+  };
+
+  // O(1) lookup index maps eliminate O(N^2) filter scans across 80+ records
+  const memberByUserMap = new Map();
+  for (let i = 0; i < data.members.length; i++) {
+    const m = data.members[i];
+    if (!m || !m.username) continue;
+    const mu = m.username.toLowerCase().replace(/^@/, "").trim();
+    let bucket = memberByUserMap.get(mu);
+    if (!bucket) { bucket = []; memberByUserMap.set(mu, bucket); }
+    bucket.push(m);
+  }
+  const appByUserMap = new Map();
+  const appByEmailMap = new Map();
+  for (let i = 0; i < data.applications.length; i++) {
+    const a = data.applications[i];
+    if (!a) continue;
+    if (a.username) {
+      const au = a.username.toLowerCase().replace(/^@/, "").trim();
+      let bucket = appByUserMap.get(au);
+      if (!bucket) { bucket = []; appByUserMap.set(au, bucket); }
+      bucket.push(a);
+    }
+    if (a.email) {
+      const ae = String(a.email).toLowerCase().trim();
+      let eBucket = appByEmailMap.get(ae);
+      if (!eBucket) { eBucket = []; appByEmailMap.set(ae, eBucket); }
+      eBucket.push(a);
+    }
+  }
+
+  if (Array.isArray(regData.members)) {
+    regData.members.forEach(regMem => {
+      if (!regMem || !regMem.username) return;
+      if (typeof window.isRemovedFormerMember === "function" && window.isRemovedFormerMember(regMem)) return;
+      const u = regMem.username.toLowerCase().replace(/^@/, "").trim();
+      if (data.pendingOverrideIds.includes(u) || data.rejectedAppIds.includes(u)) return;
+      const targets = memberByUserMap.get(u) || [];
+      if (targets.length > 0) {
+        targets.forEach(target => {
+          if (target.status !== "Aktiv") { target.status = "Aktiv"; updated = true; }
+          const newer = isNewerEdit(regMem.lastProfileEditedAt, target.lastProfileEditedAt);
+          if ((newer || !target.password) && regMem.password && target.password !== regMem.password) { target.password = regMem.password; updated = true; }
+          if ((newer || !target.role) && regMem.role) { target.role = regMem.role; updated = true; }
+          if ((newer || !target.fullName) && regMem.fullName) { target.fullName = regMem.fullName; updated = true; }
+          if ((newer || !target.phone) && regMem.phone) { target.phone = regMem.phone; updated = true; }
+          if ((newer || !target.photo) && regMem.photo) { target.photo = regMem.photo; updated = true; }
+          if (newer) {
+            ["faculty", "major", "course", "gpa", "profileUrl", "motivation", "yearGoal", "tools", "bioTools", "researchTracks", "skills", "lastProfileEditedAt"].forEach(k => {
+              if (regMem[k] !== undefined && regMem[k] !== "") target[k] = regMem[k];
+            });
+            updated = true;
+          }
+        });
+      } else {
+        const inserted = Object.assign({}, regMem, { status: "Aktiv" });
+        data.members.unshift(inserted);
+        memberByUserMap.set(u, [inserted]);
+        updated = true;
+      }
+    });
+  }
+
+  if (Array.isArray(regData.applications)) {
+    regData.applications.forEach(regApp => {
+      if (!regApp || !regApp.username) return;
+      if (typeof window.isRemovedFormerMember === "function" && window.isRemovedFormerMember(regApp)) return;
+      const u = regApp.username.toLowerCase().replace(/^@/, "").trim();
+      const em = String(regApp.email || "").toLowerCase().trim();
+      if (data.pendingOverrideIds.includes(regApp.id) || data.pendingOverrideIds.includes(u) || data.rejectedAppIds.includes(regApp.id)) return;
+      const userTargets = appByUserMap.get(u) || [];
+      const targets = userTargets.length > 0 ? userTargets : (em ? (appByEmailMap.get(em) || []) : []);
+      if (targets.length > 0) {
+        targets.forEach(target => {
+          if (target.status !== "Təsdiqləndi") { target.status = "Təsdiqləndi"; updated = true; }
+          const newer = isNewerEdit(regApp.lastProfileEditedAt, target.lastProfileEditedAt);
+          if ((newer || !target.password) && regApp.password && target.password !== regApp.password) { target.password = regApp.password; updated = true; }
+          if ((newer || !target.phone) && regApp.phone) { target.phone = regApp.phone; updated = true; }
+          if ((newer || !target.photo) && regApp.photo) { target.photo = regApp.photo; updated = true; }
+          if (regApp.approvedAt && !target.approvedAt) target.approvedAt = regApp.approvedAt;
+          if (regApp.approvedBy && !target.approvedBy) target.approvedBy = regApp.approvedBy;
+          if (newer) {
+            ["fullName", "faculty", "major", "course", "gpa", "profileUrl", "motivation", "yearGoal", "tools", "bioTools", "researchTracks", "lastProfileEditedAt"].forEach(k => {
+              if (regApp[k] !== undefined && regApp[k] !== "") target[k] = regApp[k];
+            });
+            updated = true;
+          }
+        });
+      } else {
+        const inserted = Object.assign({}, regApp, { status: "Təsdiqləndi" });
+        data.applications.unshift(inserted);
+        appByUserMap.set(u, [inserted]);
+        updated = true;
+      }
+      if (regApp.id && !data.approvedAppIds.includes(regApp.id)) {
+        data.approvedAppIds.push(regApp.id);
+      }
+      if (u && !data.approvedUsers.includes(u)) {
+        data.approvedUsers.push(u);
+      }
+    });
+  }
+
+  if (Array.isArray(regData.pendingApplications)) {
+    regData.pendingApplications.forEach(pApp => {
+      if (!pApp || (!pApp.username && !pApp.email)) return;
+      const u = (pApp.username || "").toLowerCase().replace(/^@/, "").trim();
+      const em = (pApp.email || "").toLowerCase().trim();
+      if ((data.deletedAppIds || []).includes(pApp.id)) return;
+      const exists = data.applications.some(a =>
+        a && (a.id === pApp.id || (u && a.username && a.username.toLowerCase().replace(/^@/, "").trim() === u) || (em && a.email && a.email.toLowerCase().trim() === em))
+      );
+      if (!exists) {
+        const alreadyApproved = data.approvedAppIds.includes(pApp.id) || (u && data.approvedUsers.includes(u));
+        const copy = Object.assign({}, pApp, { status: alreadyApproved ? "Təsdiqləndi" : "Gözləyir", isTeacher: false, regRoleType: "student" });
+        data.applications.unshift(copy);
+        updated = true;
+      }
+    });
+  }
+
+  if (Array.isArray(regData.teachers)) {
+    data.teachers = data.teachers || [];
+    regData.teachers.forEach(rt => {
+      if (!rt || !rt.username) return;
+      const u = rt.username.toLowerCase().replace(/^@/, "").trim();
+      const tIdx = data.teachers.findIndex(t => t && (t.id === rt.id || (t.username && t.username.toLowerCase().replace(/^@/, "").trim() === u)));
+      if (tIdx !== -1 && isNewerEdit(rt.lastProfileEditedAt, data.teachers[tIdx].lastProfileEditedAt)) {
+        ["title", "university", "specialties", "bio", "orcid", "lastProfileEditedAt"].forEach(k => {
+          if (rt[k] !== undefined) data.teachers[tIdx][k] = rt[k];
+        });
+        updated = true;
+      }
+    });
+  }
+
+  if (Array.isArray(regData.profileChangeLog) && typeof window.recordProfileChangeLog === "function") {
+    for (let i = regData.profileChangeLog.length - 1; i >= 0; i--) {
+      if (window.recordProfileChangeLog(data, regData.profileChangeLog[i])) {
+        updated = true;
+      }
+    }
+  }
+
+  return updated;
+}
+
+function refreshActivePortalsAfterSync() {
+  paintCanonicalCounterBadges();
+  if (_isRealEngine(window.PresidentPortal)) {
+    PresidentPortal.renderMetrics();
+    PresidentPortal.renderApplicationsTable();
+    if (PresidentPortal.renderMembersAccountsTable) PresidentPortal.renderMembersAccountsTable();
+    if (PresidentPortal.renderTeachersAccountsTable) PresidentPortal.renderTeachersAccountsTable();
+    if (PresidentPortal.renderProfileChangeLog) PresidentPortal.renderProfileChangeLog();
+  }
+  if (_isRealEngine(window.MembersPortal)) {
+    if (typeof MembersPortal.renderMemberDashboard === "function") MembersPortal.renderMemberDashboard();
+    if (typeof MembersPortal.renderMembersDirectory === "function") MembersPortal.renderMembersDirectory();
+    if (typeof MembersPortal.renderTeachersDirectory === "function") MembersPortal.renderTeachersDirectory();
+  }
+  if (_isRealEngine(window.TeacherPortal)) {
+    if (typeof TeacherPortal.renderTeacherDashboard === "function") TeacherPortal.renderTeacherDashboard();
+  }
+  if (typeof updateAuthUI === "function") updateAuthUI();
+}
+
+/**
+ * Phase-1 Ultra-Fast Registry Hydration (~30-60ms):
+ * Consumes the t=0ms <head> early fetch (or performs a fresh root fetch), commits immediately
+ * to local state and repaints counters WITHOUT waiting for ntfy.sh latency.
+ */
+async function hydrateOfficialRegistryFast(options = {}) {
+  const force = Boolean(options && options.force);
+  if (typeof fetch !== "function" || (typeof navigator !== "undefined" && !navigator.onLine)) {
+    paintCanonicalCounterBadges();
+    return false;
+  }
+  if (_inFlightRegistryPromise) return _inFlightRegistryPromise;
+  if (!force && _lastRegistryHydratedAt > 0 && (Date.now() - _lastRegistryHydratedAt) < 4000) {
+    paintCanonicalCounterBadges();
+    return false;
+  }
+
+  _inFlightRegistryPromise = (async () => {
+    try {
+      let regData = null;
+      if (!force && window.__cmssEarlyRegistryPromise) {
+        const early = window.__cmssEarlyRegistryPromise;
+        window.__cmssEarlyRegistryPromise = null;
+        regData = await early.catch(() => null);
+      }
+      if (!regData) {
+        const regUrl = (window.CMSS && window.CMSS.sync && typeof window.CMSS.sync.getRegistryUrl === "function")
+          ? window.CMSS.sync.getRegistryUrl()
+          : "./data/members_registry.json?t=" + Date.now();
+        const regRes = await fetch(regUrl, { cache: "no-store" }).catch(() => null);
+        if (regRes && regRes.ok) {
+          regData = await regRes.json().catch(() => null);
+        }
+      }
+      if (!regData) {
+        paintCanonicalCounterBadges();
+        return false;
+      }
+
+      const data = getClubData();
+      data.members = data.members || [];
+      data.applications = data.applications || [];
+      data.approvedAppIds = data.approvedAppIds || [];
+      data.approvedUsers = data.approvedUsers || [];
+      data.rejectedAppIds = data.rejectedAppIds || [];
+      data.pendingOverrideIds = data.pendingOverrideIds || [];
+
+      const updated = reconcileOfficialRegistryData(data, regData);
+      _lastRegistryHydratedAt = Date.now();
+
+      if (updated) {
+        saveClubData(data);
+        try {
+          localStorage.setItem("carboxmol_approved_app_ids", JSON.stringify(data.approvedAppIds));
+          localStorage.setItem("carboxmol_approved_users", JSON.stringify(data.approvedUsers));
+          localStorage.setItem("carboxmol_rejected_app_ids", JSON.stringify(data.rejectedAppIds));
+          localStorage.setItem("carboxmol_pending_override_ids", JSON.stringify(data.pendingOverrideIds));
+        } catch (e) {}
+        refreshActivePortalsAfterSync();
+        if (window.CMSS && window.CMSS.bus) {
+          window.CMSS.bus.emit("state:cloud-reconciled", { phase: "registry", timestamp: Date.now() });
+        }
+        return true;
+      }
+      paintCanonicalCounterBadges();
+      return false;
+    } catch (errReg) {
+      console.warn("[CloudSync] Fast registry hydration notice:", errReg);
+      paintCanonicalCounterBadges();
+      return false;
+    }
+  })().finally(() => {
+    _inFlightRegistryPromise = null;
+  });
+
+  return _inFlightRegistryPromise;
+}
+window.hydrateOfficialRegistryFast = hydrateOfficialRegistryFast;
+
 async function syncCloudApprovals(targetUser, options = {}) {
   if (typeof fetch !== "function" || (typeof navigator !== "undefined" && !navigator.onLine)) return false;
   if (_inFlightCloudSyncPromise) {
@@ -224,6 +532,9 @@ async function syncCloudApprovals(targetUser, options = {}) {
   const timeoutMs = (options && options.timeoutMs) || 5500;
 
   _inFlightCloudSyncPromise = (async () => {
+    // 1. Qlobal Rəsmi Daimi Reyestr — dərhal commit & paint (ntfy.sh gecikməsini gözləmədən!)
+    const regUpdated = await hydrateOfficialRegistryFast({ force: Boolean(options && options.forceRegistry) }).catch(() => false);
+
     let updated = false;
     const data = getClubData();
     data.members = data.members || [];
@@ -232,166 +543,6 @@ async function syncCloudApprovals(targetUser, options = {}) {
     data.approvedUsers = data.approvedUsers || [];
     data.rejectedAppIds = data.rejectedAppIds || [];
     data.pendingOverrideIds = data.pendingOverrideIds || [];
-
-    // 1. Qlobal Rəsmi Daimi Reyestr (data/members_registry.json — Sədr təsdiqləri + profil yeniləmələri + gözləyən müraciətlər)
-    try {
-      const regUrl = (window.CMSS && window.CMSS.sync && typeof window.CMSS.sync.getRegistryUrl === "function")
-        ? window.CMSS.sync.getRegistryUrl()
-        : "./data/members_registry.json?t=" + Date.now();
-
-      const regRes = await fetch(regUrl, { cache: "no-store", priority: "low" }).catch(() => null);
-      if (regRes && regRes.ok) {
-        const regData = await regRes.json();
-        const isNewerEdit = (incomingTs, localTs) => {
-          if (!incomingTs) return false;
-          if (!localTs) return true;
-          return Date.parse(incomingTs) > Date.parse(localTs);
-        };
-
-        // O(1) lookup index maps eliminate O(N^2) filter scans across 80+ records
-        const memberByUserMap = new Map();
-        for (let i = 0; i < data.members.length; i++) {
-          const m = data.members[i];
-          if (!m || !m.username) continue;
-          const mu = m.username.toLowerCase().replace(/^@/, "").trim();
-          let bucket = memberByUserMap.get(mu);
-          if (!bucket) { bucket = []; memberByUserMap.set(mu, bucket); }
-          bucket.push(m);
-        }
-        const appByUserMap = new Map();
-        const appByEmailMap = new Map();
-        for (let i = 0; i < data.applications.length; i++) {
-          const a = data.applications[i];
-          if (!a) continue;
-          if (a.username) {
-            const au = a.username.toLowerCase().replace(/^@/, "").trim();
-            let bucket = appByUserMap.get(au);
-            if (!bucket) { bucket = []; appByUserMap.set(au, bucket); }
-            bucket.push(a);
-          }
-          if (a.email) {
-            const ae = String(a.email).toLowerCase().trim();
-            let eBucket = appByEmailMap.get(ae);
-            if (!eBucket) { eBucket = []; appByEmailMap.set(ae, eBucket); }
-            eBucket.push(a);
-          }
-        }
-
-        if (regData && Array.isArray(regData.members)) {
-          regData.members.forEach(regMem => {
-            if (!regMem || !regMem.username) return;
-            if (typeof window.isRemovedFormerMember === "function" && window.isRemovedFormerMember(regMem)) return;
-            const u = regMem.username.toLowerCase().replace(/^@/, "").trim();
-            if (data.pendingOverrideIds.includes(u) || data.rejectedAppIds.includes(u)) return;
-            const targets = memberByUserMap.get(u) || [];
-            if (targets.length > 0) {
-              targets.forEach(target => {
-                if (target.status !== "Aktiv") { target.status = "Aktiv"; updated = true; }
-                const newer = isNewerEdit(regMem.lastProfileEditedAt, target.lastProfileEditedAt);
-                if ((newer || !target.password) && regMem.password && target.password !== regMem.password) { target.password = regMem.password; updated = true; }
-                if ((newer || !target.role) && regMem.role) { target.role = regMem.role; updated = true; }
-                if ((newer || !target.fullName) && regMem.fullName) { target.fullName = regMem.fullName; updated = true; }
-                if ((newer || !target.phone) && regMem.phone) { target.phone = regMem.phone; updated = true; }
-                if ((newer || !target.photo) && regMem.photo) { target.photo = regMem.photo; updated = true; }
-                if (newer) {
-                  ["faculty", "major", "course", "gpa", "profileUrl", "motivation", "yearGoal", "tools", "bioTools", "researchTracks", "skills", "lastProfileEditedAt"].forEach(k => {
-                    if (regMem[k] !== undefined && regMem[k] !== "") target[k] = regMem[k];
-                  });
-                  updated = true;
-                }
-              });
-            } else {
-              const inserted = Object.assign({}, regMem, { status: "Aktiv" });
-              data.members.unshift(inserted);
-              memberByUserMap.set(u, [inserted]);
-              updated = true;
-            }
-          });
-        }
-        if (regData && Array.isArray(regData.applications)) {
-          regData.applications.forEach(regApp => {
-            if (!regApp || !regApp.username) return;
-            if (typeof window.isRemovedFormerMember === "function" && window.isRemovedFormerMember(regApp)) return;
-            const u = regApp.username.toLowerCase().replace(/^@/, "").trim();
-            const em = String(regApp.email || "").toLowerCase().trim();
-            if (data.pendingOverrideIds.includes(regApp.id) || data.pendingOverrideIds.includes(u) || data.rejectedAppIds.includes(regApp.id)) return;
-            const userTargets = appByUserMap.get(u) || [];
-            const targets = userTargets.length > 0 ? userTargets : (em ? (appByEmailMap.get(em) || []) : []);
-            if (targets.length > 0) {
-              targets.forEach(target => {
-                if (target.status !== "Təsdiqləndi") { target.status = "Təsdiqləndi"; updated = true; }
-                const newer = isNewerEdit(regApp.lastProfileEditedAt, target.lastProfileEditedAt);
-                if ((newer || !target.password) && regApp.password && target.password !== regApp.password) { target.password = regApp.password; updated = true; }
-                if ((newer || !target.phone) && regApp.phone) { target.phone = regApp.phone; updated = true; }
-                if ((newer || !target.photo) && regApp.photo) { target.photo = regApp.photo; updated = true; }
-                if (regApp.approvedAt && !target.approvedAt) target.approvedAt = regApp.approvedAt;
-                if (regApp.approvedBy && !target.approvedBy) target.approvedBy = regApp.approvedBy;
-                if (newer) {
-                  ["fullName", "faculty", "major", "course", "gpa", "profileUrl", "motivation", "yearGoal", "tools", "bioTools", "researchTracks", "lastProfileEditedAt"].forEach(k => {
-                    if (regApp[k] !== undefined && regApp[k] !== "") target[k] = regApp[k];
-                  });
-                  updated = true;
-                }
-              });
-            } else {
-              const inserted = Object.assign({}, regApp, { status: "Təsdiqləndi" });
-              data.applications.unshift(inserted);
-              appByUserMap.set(u, [inserted]);
-              updated = true;
-            }
-            if (regApp.id && !data.approvedAppIds.includes(regApp.id)) {
-              data.approvedAppIds.push(regApp.id);
-            }
-            if (u && !data.approvedUsers.includes(u)) {
-              data.approvedUsers.push(u);
-            }
-          });
-        }
-        // Daimi gözləyən yeni müraciətlər (heç vaxt avtomatik təsdiqlənmir, Sədr təsdiqi gözləyir)
-        if (regData && Array.isArray(regData.pendingApplications)) {
-          regData.pendingApplications.forEach(pApp => {
-            if (!pApp || (!pApp.username && !pApp.email)) return;
-            const u = (pApp.username || "").toLowerCase().replace(/^@/, "").trim();
-            const em = (pApp.email || "").toLowerCase().trim();
-            if ((data.deletedAppIds || []).includes(pApp.id)) return;
-            const exists = data.applications.some(a =>
-              a && (a.id === pApp.id || (u && a.username && a.username.toLowerCase().replace(/^@/, "").trim() === u) || (em && a.email && a.email.toLowerCase().trim() === em))
-            );
-            if (!exists) {
-              const alreadyApproved = data.approvedAppIds.includes(pApp.id) || (u && data.approvedUsers.includes(u));
-              const copy = Object.assign({}, pApp, { status: alreadyApproved ? "Təsdiqləndi" : "Gözləyir", isTeacher: false, regRoleType: "student" });
-              data.applications.unshift(copy);
-              updated = true;
-            }
-          });
-        }
-        // Müəllim profil yeniləmələrinin daimi sinxronizasiyası
-        if (regData && Array.isArray(regData.teachers)) {
-          data.teachers = data.teachers || [];
-          regData.teachers.forEach(rt => {
-            if (!rt || !rt.username) return;
-            const u = rt.username.toLowerCase().replace(/^@/, "").trim();
-            const tIdx = data.teachers.findIndex(t => t && (t.id === rt.id || (t.username && t.username.toLowerCase().replace(/^@/, "").trim() === u)));
-            if (tIdx !== -1 && isNewerEdit(rt.lastProfileEditedAt, data.teachers[tIdx].lastProfileEditedAt)) {
-              ["title", "university", "specialties", "bio", "orcid", "lastProfileEditedAt"].forEach(k => {
-                if (rt[k] !== undefined) data.teachers[tIdx][k] = rt[k];
-              });
-              updated = true;
-            }
-          });
-        }
-        // Daimi profil dəyişiklikləri jurnalının sinxronizasiyası
-        if (regData && Array.isArray(regData.profileChangeLog) && typeof window.recordProfileChangeLog === "function") {
-          for (let i = regData.profileChangeLog.length - 1; i >= 0; i--) {
-            if (window.recordProfileChangeLog(data, regData.profileChangeLog[i])) {
-              updated = true;
-            }
-          }
-        }
-      }
-    } catch (errReg) {
-      console.warn("[CloudSync] members_registry fetch notice:", errReg);
-    }
 
     // 2. Canlı ntfy Bulud Şini (ntfy.sh poll=1&since=all — keşsiz canlı sorğu)
     try {
@@ -699,28 +850,13 @@ async function syncCloudApprovals(targetUser, options = {}) {
         data.members.forEach(m => window.ClubDatabase.provisionMember(m));
         data.applications.forEach(a => window.ClubDatabase.saveApplication(a));
       }
-      if (_isRealEngine(window.PresidentPortal)) {
-        PresidentPortal.renderMetrics();
-        PresidentPortal.renderApplicationsTable();
-        if (PresidentPortal.renderMembersAccountsTable) PresidentPortal.renderMembersAccountsTable();
-        if (PresidentPortal.renderTeachersAccountsTable) PresidentPortal.renderTeachersAccountsTable();
-        if (PresidentPortal.renderProfileChangeLog) PresidentPortal.renderProfileChangeLog();
-      }
-      if (_isRealEngine(window.MembersPortal)) {
-        if (typeof MembersPortal.renderMemberDashboard === "function") MembersPortal.renderMemberDashboard();
-        if (typeof MembersPortal.renderMembersDirectory === "function") MembersPortal.renderMembersDirectory();
-        if (typeof MembersPortal.renderTeachersDirectory === "function") MembersPortal.renderTeachersDirectory();
-      }
-      if (_isRealEngine(window.TeacherPortal)) {
-        if (typeof TeacherPortal.renderTeacherDashboard === "function") TeacherPortal.renderTeacherDashboard();
-      }
-      if (typeof updateAuthUI === "function") updateAuthUI();
+      refreshActivePortalsAfterSync();
       if (window.CMSS && window.CMSS.bus) {
-        window.CMSS.bus.emit("state:cloud-reconciled", { timestamp: Date.now() });
+        window.CMSS.bus.emit("state:cloud-reconciled", { phase: "ntfy", timestamp: Date.now() });
       }
       return true;
     }
-    return false;
+    return Boolean(regUpdated);
   })().finally(() => {
     _inFlightCloudSyncPromise = null;
   });
@@ -1790,6 +1926,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   initNavigation();
   updateAuthUI();
+  paintCanonicalCounterBadges();
+  hydrateOfficialRegistryFast();
 
   // Dərhal aktiv bölməni aç ki, səhifə yenilənəndə (refresh) ana səhifə görünməsin!
   const initialHash = (window.location.hash || "").replace("#", "");
@@ -2403,9 +2541,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   // Defer real-time SSE & cloud registry hydration to idle time so LCP/FCP never contend,
   // and bind universal Cross-OS PWA wake/focus/online reconciliation so tablets/phones never drift.
-  const runUnifiedCloudSync = () => {
+  const runUnifiedCloudSync = (forceRegistry = false) => {
     if (typeof syncCloudApprovals === "function") {
-      return syncCloudApprovals().then(changed => {
+      return syncCloudApprovals(null, { forceRegistry }).then(changed => {
         if (changed && typeof updateAuthUI === "function") updateAuthUI();
         return changed;
       }).catch(() => false);
@@ -2415,12 +2553,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const startBackgroundSync = () => {
     initRealtimeCloudSSE(false);
-    runUnifiedCloudSync();
+    runUnifiedCloudSync(false);
     if (window.CMSS && window.CMSS.sync && typeof window.CMSS.sync.bindCrossDeviceLifecycle === "function") {
       window.CMSS.sync.bindCrossDeviceLifecycle({
         cooldownMs: 12000,
         onReconnectSSE: () => initRealtimeCloudSSE(false),
-        onSync: () => runUnifiedCloudSync()
+        onSync: () => runUnifiedCloudSync(true)
       });
     }
   };
@@ -2838,12 +2976,34 @@ function navigateTo(sectionId) {
     }
   };
 
+  const needsCanonicalSync = sectionId === "president-portal" || sectionId === "members-portal" || sectionId === "teacher-portal";
+  if (needsCanonicalSync) {
+    paintCanonicalCounterBadges();
+  }
+
+  const waitFastRegistry = () => {
+    if (!needsCanonicalSync || typeof hydrateOfficialRegistryFast !== "function") return Promise.resolve();
+    return Promise.race([
+      hydrateOfficialRegistryFast().catch(() => false),
+      new Promise(resolve => setTimeout(resolve, 550))
+    ]);
+  };
+
   if (window.CMSS && window.CMSS.router) {
-    window.CMSS.router.hydrateSection(sectionId).then(renderSectionPortals).catch((err) => {
+    Promise.all([
+      window.CMSS.router.hydrateSection(sectionId),
+      waitFastRegistry()
+    ]).then(() => {
+      paintCanonicalCounterBadges();
+      renderSectionPortals();
+    }).catch((err) => {
       console.error(`[CMSS:Router] Hydration error for "${sectionId}":`, err);
     });
   } else {
-    renderSectionPortals();
+    waitFastRegistry().then(() => {
+      paintCanonicalCounterBadges();
+      renderSectionPortals();
+    });
   }
 }
 window.navigateTo = navigateTo;

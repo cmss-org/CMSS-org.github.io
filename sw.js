@@ -1,7 +1,7 @@
-// CarboxMol Scientific Society (CMSS) - PWA Service Worker (v4.1.0 Universal Cross-Device Sync + Lean App Shell)
-// Versiya: 4.1.0
+// CarboxMol Scientific Society (CMSS) - PWA Service Worker (v4.1.1 Zero-Flash Canonical Sync + Lean App Shell)
+// Versiya: 4.1.1
 
-const CACHE_VERSION = 'cmss-scientific-society-v4.1.0';
+const CACHE_VERSION = 'cmss-scientific-society-v4.1.1';
 const CORE_CACHE = `core-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 

@@ -43,6 +43,21 @@
       document.documentElement.setAttribute("data-initial-section", target);
     })();
   </script>
+  <!-- Pre-Paint Canonical Registry Early Fetch (t=0ms parallel with CSS/JS; zero 74->84 flash) -->
+  <script>
+    window.__cmssEarlyRegistryPromise = (function () {
+      try {
+        if (typeof fetch !== "function" || (typeof navigator !== "undefined" && !navigator.onLine)) return null;
+        var path = (window.location && window.location.pathname) || "/";
+        var prefix = /\/(biomeet|biotools|collaborators|curriculum|documents|events|register)\//i.test(path) ? "../" : "./";
+        return fetch(prefix + "data/members_registry.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      } catch (e) {
+        return null;
+      }
+    })();
+  </script>
   <style id="initialRouteGuard">
     html[data-initial-section]:not([data-initial-section="home"]) section#home { display: none !important; }
     html[data-initial-section="documents"] section#documents,
@@ -4642,7 +4657,7 @@ Seçilmiş pipeline: DESeq2
           <span class="flex items-center gap-2 shrink-0">
             <span id="membersDirectoryCount"
               class="px-3 py-1 rounded-full bg-teal-950/80 text-teal-300 border border-teal-700/60 font-bold text-xs font-mono">
-              0 Üzv
+              —
             </span>
           </span>
         </summary>
@@ -5307,19 +5322,19 @@ Seçilmiş pipeline: DESeq2
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 pt-2">
           <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-teal-900/40">
             <span class="text-[11px] text-teal-300/80 block mb-1">Tələbə Müraciətləri</span>
-            <span id="metricTotalApps" class="text-xl sm:text-2xl font-black text-white">74</span>
+            <span id="metricTotalApps" class="text-xl sm:text-2xl font-black text-white">—</span>
           </div>
           <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-amber-900/40">
             <span class="text-[11px] text-amber-300/80 block mb-1">Gözləyən Qəbullar</span>
-            <span id="metricPendingApps" class="text-xl sm:text-2xl font-black text-amber-400">0</span>
+            <span id="metricPendingApps" class="text-xl sm:text-2xl font-black text-amber-400">—</span>
           </div>
           <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-emerald-900/40">
             <span class="text-[11px] text-emerald-300/80 block mb-1">Təsdiqli Tələbə Üzvlər</span>
-            <span id="metricApprovedMembers" class="text-xl sm:text-2xl font-black text-emerald-400">74</span>
+            <span id="metricApprovedMembers" class="text-xl sm:text-2xl font-black text-emerald-400">—</span>
           </div>
           <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-indigo-900/40">
             <span class="text-[11px] text-indigo-300/80 block mb-1">Müəllim & Mentorlar</span>
-            <span id="metricTotalTeachers" class="text-xl sm:text-2xl font-black text-indigo-400">4</span>
+            <span id="metricTotalTeachers" class="text-xl sm:text-2xl font-black text-indigo-400">—</span>
           </div>
           <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-amber-900/40">
             <span class="text-[11px] text-amber-300/80 block mb-1">Gözləyən Müəllimlər</span>
@@ -5433,7 +5448,7 @@ Seçilmiş pipeline: DESeq2
           <span class="flex items-center gap-2 shrink-0">
             <span id="presidentMembersAccordionCount"
               class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/40 font-bold text-xs font-mono">
-              0 Üzv
+              —
             </span>
           </span>
         </summary>
@@ -5496,7 +5511,7 @@ Seçilmiş pipeline: DESeq2
             </span>
             <span id="presidentTeachersAccordionCount"
               class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/40 font-bold text-xs font-mono">
-              4 Müəllim
+              —
             </span>
           </span>
         </summary>
@@ -5618,42 +5633,42 @@ Seçilmiş pipeline: DESeq2
               <i class="fa-solid fa-graduation-cap text-teal-200"></i>
               <span>Tələbələr</span>
               <span id="tabAppCountStudents"
-                class="px-1.5 py-0.2 rounded-full bg-teal-950 text-teal-200 text-[10px] font-mono">74</span>
+                class="px-1.5 py-0.2 rounded-full bg-teal-950 text-teal-200 text-[10px] font-mono">—</span>
             </button>
             <button type="button" onclick="PresidentPortal.setFilterTab('teachers')" id="pillFilterTeachers"
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-950/40 text-indigo-300 border border-indigo-700/60 hover:bg-indigo-900/50 flex items-center gap-1.5">
               <i class="fa-solid fa-chalkboard-user text-indigo-400"></i>
               <span>Müəllimlər / Mentorlar</span>
               <span id="tabAppCountTeachers"
-                class="px-1.5 py-0.2 rounded-full bg-indigo-900 text-indigo-200 text-[10px] font-mono">4</span>
+                class="px-1.5 py-0.2 rounded-full bg-indigo-900 text-indigo-200 text-[10px] font-mono">—</span>
             </button>
             <button type="button" onclick="PresidentPortal.setFilterTab('all')" id="pillFilterAll"
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-white flex items-center gap-1.5">
               <i class="fa-solid fa-users text-slate-400"></i>
               <span>Cəmi (Tələbə + Müəllim)</span>
               <span id="tabAppCountAll"
-                class="px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 text-[10px] font-mono">78</span>
+                class="px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 text-[10px] font-mono">—</span>
             </button>
             <button type="button" onclick="PresidentPortal.setFilterTab('Gözləyir')" id="pillFilterPending"
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-950/30 text-amber-400/80 border border-amber-900/40 hover:bg-amber-950/50 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
               <span>Gözləyir</span>
               <span id="tabAppCountPending"
-                class="px-1.5 py-0.2 rounded-full bg-amber-950 text-amber-300 text-[10px] font-mono">0</span>
+                class="px-1.5 py-0.2 rounded-full bg-amber-950 text-amber-300 text-[10px] font-mono">—</span>
             </button>
             <button type="button" onclick="PresidentPortal.setFilterTab('Təsdiqləndi')" id="pillFilterApproved"
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-emerald-300 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
               <span>Təsdiqləndi</span>
               <span id="tabAppCountApproved"
-                class="px-1.5 py-0.2 rounded-full bg-emerald-950 text-emerald-300 text-[10px] font-mono">74</span>
+                class="px-1.5 py-0.2 rounded-full bg-emerald-950 text-emerald-300 text-[10px] font-mono">—</span>
             </button>
             <button type="button" onclick="PresidentPortal.setFilterTab('Rədd edildi')" id="pillFilterRejected"
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-rose-300 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-rose-400"></span>
               <span>İmtina</span>
               <span id="tabAppCountRejected"
-                class="px-1.5 py-0.2 rounded-full bg-rose-950 text-rose-300 text-[10px] font-mono">0</span>
+                class="px-1.5 py-0.2 rounded-full bg-rose-950 text-rose-300 text-[10px] font-mono">—</span>
             </button>
           </div>
 
@@ -5666,7 +5681,7 @@ Seçilmiş pipeline: DESeq2
               class="bg-slate-900 border border-slate-700 text-xs rounded-xl px-2.5 py-1.5 text-white focus:outline-none focus:border-teal-500 hidden sm:block">
               <option value="students" selected>Yalnız Tələbələr</option>
               <option value="teachers">Yalnız Müəllimlər / Mentorlar (4)</option>
-              <option value="all">Bütün Müraciətlər (Cəmi 78)</option>
+              <option value="all">Bütün Müraciətlər</option>
               <option value="Gözləyir">Gözləyir (Təsdiq Gözlənilir)</option>
               <option value="Təsdiqləndi">Təsdiqləndi</option>
               <option value="Rədd edildi">İmtina</option>
@@ -5771,11 +5786,11 @@ Seçilmiş pipeline: DESeq2
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div class="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
               <span class="text-[10px] text-slate-400 uppercase font-bold block">Təsdiqlənmiş Üzv</span>
-              <strong id="supervisionStatMembers" class="text-lg font-black text-white">65</strong>
+              <strong id="supervisionStatMembers" class="text-lg font-black text-white">—</strong>
             </div>
             <div class="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
               <span class="text-[10px] text-slate-400 uppercase font-bold block">Müəllimlər</span>
-              <strong id="supervisionStatTeachers" class="text-lg font-black text-indigo-400">4</strong>
+              <strong id="supervisionStatTeachers" class="text-lg font-black text-indigo-400">—</strong>
             </div>
             <div class="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-center">
               <span class="text-[10px] text-slate-400 uppercase font-bold block">Təhvil Verilən</span>
@@ -10278,16 +10293,16 @@ Seçilmiş pipeline: DESeq2
     <script defer src="js/core/event-bus.js?v=20261129_cmss_v400"></script>
     <script defer src="js/core/task-scheduler.js?v=20261129_cmss_v400"></script>
     <script defer src="js/core/perf-monitor.js?v=20261129_cmss_v400"></script>
-    <script defer fetchpriority="high" src="js/core/module-loader.js?v=20261201_cmss_v410"></script>
-    <script defer src="js/core/state-store.js?v=20261201_cmss_v410"></script>
+    <script defer fetchpriority="high" src="js/core/module-loader.js?v=20261201_cmss_v411"></script>
+    <script defer src="js/core/state-store.js?v=20261201_cmss_v411"></script>
     <script defer src="js/core/search-engine.js?v=20261201_cmss_v410"></script>
-    <script defer src="js/core/cloud-sync.js?v=20261201_cmss_v410"></script>
+    <script defer src="js/core/cloud-sync.js?v=20261201_cmss_v411"></script>
     <script defer src="js/core/email-notifier.js?v=20261201_cmss_v402"></script>
     <script defer src="js/core/router.js?v=20261129_cmss_v400"></script>
-    <script defer src="js/data.js?v=20261129_cmss_v400"></script>
+    <script defer src="js/data.js?v=20261201_cmss_v411"></script>
     <script defer src="js/db.js?v=20261129_cmss_v400"></script>
     <script defer src="js/security.js?v=20261129_cmss_v400"></script>
-    <script defer fetchpriority="high" src="js/app.js?v=20261201_cmss_v410"></script>
+    <script defer fetchpriority="high" src="js/app.js?v=20261201_cmss_v411"></script>
     <script defer fetchpriority="low" src="js/seo-responsive-engine.js?v=20261129_cmss_v401"></script>
     <script defer fetchpriority="low" src="js/i18n.js?v=20261129_cmss_v400"></script>
     <script defer fetchpriority="low" src="js/pwa.js?v=20261201_cmss_v410"></script>
