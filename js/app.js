@@ -1604,26 +1604,32 @@ async function handleTeacherRegistration(e) {
     "Qısa Bioqrafiya və Dəstək Planı": sanitizedBio || "Qeyd edilməyib",
     "Status": "Gözləyir (CMSS Sədrinin Təsdiqi Tələb Olunur)",
     "Müraciət Tarixi": new Date().toLocaleString("az-AZ"),
-    "_subject": `🎓 Yeni CarboxMol Scientific Society (CMSS) Müəllim/Mentor Qeydiyyatı: ${sanitizedFullName} (@${cleanUsername})`,
+    "_subject": `CarboxMol Scientific Society (CMSS) — Yeni Müəllim/Mentor Müraciəti: ${sanitizedFullName} (@${cleanUsername})`,
     "_template": "table",
     "_captcha": "false",
     "_replyto": email,
-    "_cc": "suleyman.hacizade1@gmail.com",
+    "_cc": "suleyman.hacizade.232bioing@wcu.edu.az",
     "_autoresponse": `Hörmətli ${sanitizedFullName},\n\nCarboxMol Scientific Society (CMSS)-ə müəllim/akademik mentor qeydiyyat müraciətiniz uğurla qeydə alındı.\n\nTəhlükəsizlik və nizamnamə qaydalarına əsasən, hesabınız CarboxMol Scientific Society (CMSS) Sədri Süleyman Hacızadə tərəfindən Sədr panelindən təsdiqləndikdən sonra Müəllim Kabinetiniz aktivləşəcəkdir.\n\nİstifadəçi adınız: @${cleanUsername}\nPortal: https://cmss-org.github.io/\n\nElmi cəmiyyətimizə göstərdiyiniz maraq və dəstək üçün təşəkkür edirik!\n\nHörmətlə,\nCarboxMol Scientific Society (CMSS) Rəhbərliyi`
   };
 
   let sentOnline = false;
   if (navigator.onLine) {
     try {
-      const res = await fetch("https://formsubmit.co/ajax/suleyman.hacizade.232bioing@wcu.edu.az", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify(emailPayload)
-      });
-      if (res.ok) sentOnline = true;
+      if (window.CMSS && window.CMSS.email && typeof window.CMSS.email.sendRegistrationNotice === "function") {
+        const delivery = await window.CMSS.email.sendRegistrationNotice(emailPayload);
+        sentOnline = Boolean(delivery && delivery.delivered);
+      } else {
+        const res = await fetch("https://formsubmit.co/ajax/0296b5293d134ec168aece23c2c50d3e", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(emailPayload)
+        });
+        const j = await res.json().catch(() => null);
+        if (res.ok && j && (j.success === true || j.success === "true")) sentOnline = true;
+      }
     } catch (err) {
       console.warn("FormSubmit notice (müəllim müraciəti):", err);
     }
@@ -4570,26 +4576,32 @@ function initApplicationForm() {
       "Motivasiya Məktubu": motivation,
       "1 İllik Şəxsi Hədəf": yearGoal || "Qeyd edilməyib",
       "_subject": isTeacherRole
-        ? `🎓 Yeni CarboxMol Scientific Society (CMSS) Müəllim/Mentor Qeydiyyatı: ${fullName} (@${rawUsername})`
-        : `🧬 Yeni CarboxMol Scientific Society (CMSS) Üzvlüyü: ${fullName} (@${rawUsername})`,
+        ? `CarboxMol Scientific Society (CMSS) — Yeni Müəllim/Mentor Müraciəti: ${fullName} (@${rawUsername})`
+        : `CarboxMol Scientific Society (CMSS) — Yeni Üzvlük Müraciəti: ${fullName} (@${rawUsername})`,
       "_template": "table",
       "_captcha": "false",
       "_replyto": email,
-      "_cc": "suleyman.hacizade1@gmail.com"
+      "_cc": "suleyman.hacizade.232bioing@wcu.edu.az"
     };
 
     let sentOnline = false;
     if (navigator.onLine) {
       try {
-        const res = await fetch("https://formsubmit.co/ajax/suleyman.hacizade.232bioing@wcu.edu.az", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify(emailPayload)
-        });
-        if (res.ok) sentOnline = true;
+        if (window.CMSS && window.CMSS.email && typeof window.CMSS.email.sendRegistrationNotice === "function") {
+          const delivery = await window.CMSS.email.sendRegistrationNotice(emailPayload);
+          sentOnline = Boolean(delivery && delivery.delivered);
+        } else {
+          const res = await fetch("https://formsubmit.co/ajax/0296b5293d134ec168aece23c2c50d3e", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(emailPayload)
+          });
+          const j = await res.json().catch(() => null);
+          if (res.ok && j && (j.success === true || j.success === "true")) sentOnline = true;
+        }
       } catch (err) {
         console.warn("FormSubmit notice (offline və ya şəbəkə gecikməsi):", err);
       }

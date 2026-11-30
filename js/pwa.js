@@ -325,15 +325,23 @@ async function syncOfflineQueue() {
     for (const item of queue) {
       if (item.type === 'application' || item.type === 'teacher_application') {
         try {
-          const res = await fetch("https://formsubmit.co/ajax/suleyman.hacizade.232bioing@wcu.edu.az", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
-            body: JSON.stringify(Object.assign({ _cc: "suleyman.hacizade1@gmail.com" }, item.data))
-          });
-          if (res.ok) {
+          let delivered = false;
+          if (window.CMSS && window.CMSS.email && typeof window.CMSS.email.sendRegistrationNotice === 'function') {
+            const result = await window.CMSS.email.sendRegistrationNotice(item.data);
+            delivered = Boolean(result && result.delivered);
+          } else {
+            const res = await fetch("https://formsubmit.co/ajax/0296b5293d134ec168aece23c2c50d3e", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+              },
+              body: JSON.stringify(Object.assign({ _cc: "suleyman.hacizade.232bioing@wcu.edu.az" }, item.data))
+            });
+            const j = await res.json().catch(() => null);
+            delivered = Boolean(res.ok && j && (j.success === true || j.success === "true"));
+          }
+          if (delivered) {
             successCount++;
           } else {
             remaining.push(item);

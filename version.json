@@ -1,8 +1,8 @@
 {
-  "version": "4.0.1",
-  "build": "20261129-cmss-carboxmol-logo",
-  "timestamp": 1795954200000,
+  "version": "4.0.2",
+  "build": "20261201-cmss-email-notifier",
+  "timestamp": 1796078100000,
   "organization": "CarboxMol Scientific Society (CMSS)",
   "domain": "https://cmss-org.github.io/",
-  "description": "CarboxMol Scientific Society (CMSS) v4.0.1 — CarboxMol 3D Studio Engine öz rəsmi loqosu ilə yeniləndi və GitHub təşkilat profili CMSS rəsmi gerbi ilə sinxronlaşdırıldı"
+  "description": "CarboxMol Scientific Society (CMSS) v4.0.2 — İki-kanallı CMSS E-poçt Bildiriş Mühərriki (Gmail Primary + WCU CC & Avtomatik Failover + JSON success yoxlanışı)"
 }

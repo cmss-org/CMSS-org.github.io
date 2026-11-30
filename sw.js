@@ -1,7 +1,7 @@
-// CarboxMol Scientific Society (CMSS) - PWA Service Worker (v4.0.1 Lean App Shell + On-Demand Runtime Cache)
-// Versiya: 4.0.1
+// CarboxMol Scientific Society (CMSS) - PWA Service Worker (v4.0.2 Lean App Shell + On-Demand Runtime Cache)
+// Versiya: 4.0.2
 
-const CACHE_VERSION = 'cmss-scientific-society-v4.0.1';
+const CACHE_VERSION = 'cmss-scientific-society-v4.0.2';
 const CORE_CACHE = `core-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 
@@ -22,6 +22,7 @@ const PRECACHE_ASSETS = [
   './js/core/state-store.js',
   './js/core/search-engine.js',
   './js/core/cloud-sync.js',
+  './js/core/email-notifier.js',
   './js/core/router.js',
   './js/data.js',
   './js/db.js',
