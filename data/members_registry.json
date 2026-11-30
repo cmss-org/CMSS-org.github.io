@@ -1,13 +1,44 @@
 {
   "registryVersion": "3.0.0",
-  "lastUpdated": "2026-11-29T22:47:56.338Z",
+  "lastUpdated": "2026-11-30T22:57:54.804Z",
   "approvedBy": "Süleyman Hacızadə (CMSS Sədri)",
   "autoSyncEnabled": true,
-  "totalApprovedMembers": 83,
-  "totalApplications": 83,
+  "totalApprovedMembers": 84,
+  "totalApplications": 84,
   "totalPendingApplications": 0,
   "totalTeachers": 4,
   "members": [
+    {
+      "id": "mem-1796054369890",
+      "fullName": "Sevda Abışova (Hüseyn)",
+      "username": "sevda abışova",
+      "email": "sevda.abishova.huseyn@bsu.edu.az",
+      "phone": "0505951571",
+      "password": "Biof2026.S",
+      "role": "Klub Üzvü",
+      "university": "Bakı Dövlət Universiteti (BDU)",
+      "faculty": "Bakı Dövlət Universiteti (BDU)",
+      "major": "Bioinformatika",
+      "course": "Magistratura",
+      "joinDate": "2026-11-30",
+      "registeredAt": "2026-11-30",
+      "status": "Aktiv",
+      "photo": "",
+      "profileUrl": "",
+      "studyLang": "Azərbaycan bölməsi",
+      "gpa": "",
+      "skills": [
+        "Python",
+        "Bioinformatika"
+      ],
+      "tools": [],
+      "bioTools": [],
+      "motivation": "",
+      "yearGoal": "",
+      "customTasks": [],
+      "notes": [],
+      "lastProfileEditedAt": ""
+    },
     {
       "id": "mem-1129-gyagubova",
       "fullName": "Gülüstan Yaqubova (Əhsən qızı)",
@@ -2459,6 +2490,49 @@
     }
   ],
   "applications": [
+    {
+      "id": "app-1796054369890",
+      "memberId": "mem-1796054369890",
+      "isTeacher": false,
+      "fullName": "Sevda Abışova (Hüseyn)",
+      "email": "sevda.abishova.huseyn@bsu.edu.az",
+      "phone": "0505951571",
+      "profileUrl": "",
+      "faculty": "Bakı Dövlət Universiteti (BDU)",
+      "major": "Bioinformatika",
+      "course": "Magistratura",
+      "studyLang": "Azərbaycan bölməsi",
+      "gpa": "89",
+      "username": "sevda abışova",
+      "password": "Biof2026.S",
+      "programmingSkill": "Heç biri (Sıfırdan öyrənmək istəyirəm)",
+      "tools": [
+        "Python",
+        "R / RStudio"
+      ],
+      "bioTools": [
+        "NCBI / BLAST",
+        "UniProt",
+        "AlphaFold DB"
+      ],
+      "researchTracks": [
+        "Genomika və NGS Analizi",
+        "Struktur Biologiyası və Dərman Dizaynı",
+        "Transkriptomika və RNA-Seq",
+        "Süni İntellekt və Biotibb ML",
+        "Filogenetika və Təkamül Ağacları"
+      ],
+      "roleInterest": "Aktiv Tələbə / Təlim və Seminar İştirakçısı",
+      "weeklyTime": "Həftədə 4–6 saat",
+      "motivation": "Bu sahə yeni olduğu üçün sizinlə birgə inkişaf etdirməyi ümid edirəm.",
+      "yearGoal": "İxtisasım Bioinformatika olduğu  üçün baza biliklərə tam olaraa yiyələnmək.",
+      "dateApplied": "2026-11-30",
+      "status": "Təsdiqləndi",
+      "regRoleType": "student",
+      "approvedAt": "2026-11-30",
+      "approvedBy": "Süleyman Hacızadə (Klub Sədri)",
+      "photo": ""
+    },
     {
       "id": "app-1129-gyagubova",
       "memberId": "mem-1129-gyagubova",
@@ -5749,7 +5823,10 @@
     "evt-1795956221128-yu6oa",
     "evt-1795956831645-uscdy",
     "evt-1795956832088-dgz4e",
-    "evt-photo-1795970174640-qmsw"
+    "evt-photo-1795970174640-qmsw",
+    "evt-reg-1796054369894-hy1t",
+    "evt-1796079228523-sefus",
+    "evt-1796079234395-j1dl2"
   ],
   "deletedIds": [
     "mem-fs-mirzzadbagdagul",

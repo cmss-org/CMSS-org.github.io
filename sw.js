@@ -1,7 +1,7 @@
-// CarboxMol Scientific Society (CMSS) - PWA Service Worker (v4.0.2 Lean App Shell + On-Demand Runtime Cache)
-// Versiya: 4.0.2
+// CarboxMol Scientific Society (CMSS) - PWA Service Worker (v4.1.0 Universal Cross-Device Sync + Lean App Shell)
+// Versiya: 4.1.0
 
-const CACHE_VERSION = 'cmss-scientific-society-v4.0.2';
+const CACHE_VERSION = 'cmss-scientific-society-v4.1.0';
 const CORE_CACHE = `core-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `runtime-${CACHE_VERSION}`;
 
@@ -101,19 +101,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 0) VERSION.JSON və MEMBERS_REGISTRY.JSON - Həmişə ən son versiyanı şəbəkədən yoxla (no-store)
+  // 0) VERSION.JSON və MEMBERS_REGISTRY.JSON - Həmişə ən son versiyanı şəbəkədən yoxla (no-store) və oflayn üçün kanonik açarda saxla
   if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('/data/members_registry.json')) {
+    const canonicalCacheKey = url.pathname.endsWith('/data/members_registry.json') ? './data/members_registry.json' : './version.json';
     event.respondWith(
       fetch(request, { cache: 'no-store' })
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const copy = networkResponse.clone();
-            caches.open(CORE_CACHE).then((cache) => cache.put(request, copy));
+            caches.open(CORE_CACHE).then((cache) => cache.put(canonicalCacheKey, copy));
           }
           return networkResponse;
         })
         .catch(async () => {
-          return (await caches.match(request)) || new Response('{"offline": true}', { headers: { 'Content-Type': 'application/json' } });
+          return (await caches.match(canonicalCacheKey)) || (await caches.match(request)) || new Response('{"offline": true}', { headers: { 'Content-Type': 'application/json' } });
         })
     );
     return;

@@ -3,12 +3,33 @@
 let deferredInstallPrompt = null;
 let swRegistration = null;
 
+function resolvePwaRootUrl(relPath) {
+  if (window.CMSS && window.CMSS.sync && typeof window.CMSS.sync.getRootUrl === 'function') {
+    return window.CMSS.sync.getRootUrl(relPath);
+  }
+  return './' + String(relPath || '').replace(/^\/+/, '');
+}
+
+function isAppleMobileOrIpad() {
+  try {
+    return (
+      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
+      !window.MSStream
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
 // 1. SERVICE WORKER QEYDİYYATI VƏ AVTOMATİK SİNXRONİZASİYA
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
+      const swUrl = resolvePwaRootUrl('sw.js');
+      const swScope = resolvePwaRootUrl('');
       navigator.serviceWorker
-        .register('./sw.js', { scope: './' })
+        .register(swUrl, { scope: swScope })
         .then((registration) => {
           swRegistration = registration;
           console.log('[PWA] Service Worker aktivdir:', registration.scope);
@@ -76,6 +97,14 @@ function registerServiceWorker() {
       }
     });
 
+    // iOS / iPadOS Safari bfcache və standalone PWA oyanması
+    window.addEventListener('pageshow', (event) => {
+      if (event && event.persisted && navigator.onLine) {
+        if (swRegistration) swRegistration.update().catch(() => {});
+        checkAppVersionSync();
+      }
+    });
+
     // Hər 5 dəqiqədən bir yalnız tab görünən olduqda arxa fonda avtomatik sinxronizasiya yoxlanışı
     setInterval(() => {
       if (!document.hidden && navigator.onLine) {
@@ -96,7 +125,8 @@ async function checkAppVersionSync(isManual = false) {
   }
 
   try {
-    const res = await fetch(`./version.json?_nocache=${Date.now()}`, {
+    const versionUrl = resolvePwaRootUrl('version.json') + `?_nocache=${Date.now()}`;
+    const res = await fetch(versionUrl, {
       cache: 'no-store',
       priority: isManual ? 'high' : 'low',
       headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
@@ -146,10 +176,19 @@ window.checkAppVersionSync = checkAppVersionSync;
 // Əllə məcburi sinxronlaşdırma düyməsi funksiyası
 async function forceSyncAppUpdates() {
   if (typeof showToast === 'function') {
-    showToast('🔄 Ən son yeniliklər yoxlanılır...', 'info');
+    showToast('🔄 Ən son yeniliklər və canlı bulud reyestri sinxronlaşdırılır...', 'info');
   }
   if ('serviceWorker' in navigator && swRegistration) {
     await swRegistration.update().catch(() => {});
+  }
+  if (typeof window.syncCloudApprovals === 'function') {
+    await window.syncCloudApprovals().catch(() => {});
+  }
+  if (window.PresidentPortal && !window.PresidentPortal.__cmssLazyProxy && typeof window.PresidentPortal.syncFromCloud === 'function') {
+    await window.PresidentPortal.syncFromCloud(true).catch(() => {});
+  }
+  if (window.MembersPortal && !window.MembersPortal.__cmssLazyProxy && typeof window.MembersPortal.renderMembersDirectory === 'function') {
+    window.MembersPortal.renderMembersDirectory();
   }
   await checkAppVersionSync(true);
 }
@@ -205,8 +244,8 @@ function initPwaInstallUI() {
     mobileInstallBtn.addEventListener('click', handleInstallClick);
   }
 
-  // iOS Safari üçün yoxlanış
-  const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  // iOS / iPadOS Safari üçün yoxlanış
+  const isIos = isAppleMobileOrIpad();
   if (isIos && !isStandalone) {
     if (installBtn) {
       installBtn.classList.remove('hidden');
@@ -220,7 +259,7 @@ function initPwaInstallUI() {
 }
 
 async function handleInstallClick() {
-  const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const isIos = isAppleMobileOrIpad();
 
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();

@@ -233,6 +233,153 @@
       return id ? this.indexes.tasksById.get(id) || null : null;
     }
 
+    /**
+     * Single Authoritative Canonical Snapshot shared identically across
+     * PresidentPortal, MembersPortal, TeacherPortal, and all PWA/OS clients.
+     * Guarantees identical counts on macOS, Windows, iPadOS/iOS PWA, and Android PWA.
+     */
+    getCanonicalCollections() {
+      const data = this.get() || {};
+      const delApps = new Set(data.deletedAppIds || []);
+      const delMembers = new Set(data.deletedMemberIds || []);
+      const delTeachers = new Set((data.deletedTeacherIds || []).map((x) => String(x).toLowerCase()));
+      const isRemoved = typeof global.isRemovedFormerMember === 'function' ? global.isRemovedFormerMember : () => false;
+
+      const isTestStub = (rec) => {
+        if (!rec) return true;
+        const id = String(rec.id || '').toLowerCase();
+        const u = String(rec.username || '').toLowerCase();
+        const e = String(rec.email || '').toLowerCase();
+        const n = String(rec.fullName || '').toLowerCase();
+        return id === 'dummy' || id === 'prototype-dummy' || u.includes('test_cmss_audit') || e.includes('example.org') || n.includes('v4 senior architect test');
+      };
+
+      const normUser = (val) => String(val || '').toLowerCase().replace(/^@/, '').trim();
+
+      // 1. Canonical Teachers (deduplicated strictly within teachers)
+      const knownRealTeachers = new Set(['sefanyamuellim', 'fidan_m', 'hasanovasusan', 'leyla_25']);
+      const seenTeacherKeys = new Set();
+      const teachers = [];
+      for (const t of (data.teachers || [])) {
+        if (!t || !t.fullName || isRemoved(t)) continue;
+        const u = normUser(t.username);
+        const em = String(t.email || '').toLowerCase().trim();
+        if (
+          delTeachers.has(String(t.id || '').toLowerCase()) ||
+          (u && delTeachers.has(u)) ||
+          (em && delTeachers.has(em))
+        ) continue;
+        const key = u || em || t.id;
+        if (seenTeacherKeys.has(key)) continue;
+        seenTeacherKeys.add(key);
+        teachers.push(t);
+      }
+
+      const seenTeacherAppKeys = new Set();
+      const teacherApplications = [];
+      for (const ta of (data.teacherApplications || [])) {
+        if (!ta || !ta.fullName || isRemoved(ta)) continue;
+        const u = normUser(ta.username);
+        const em = String(ta.email || '').toLowerCase().trim();
+        if (
+          delApps.has(ta.id) ||
+          delTeachers.has(String(ta.id || '').toLowerCase()) ||
+          delTeachers.has(String(ta.teacherId || '').toLowerCase()) ||
+          (u && delTeachers.has(u)) ||
+          (em && delTeachers.has(em))
+        ) continue;
+        if (!knownRealTeachers.has(u)) {
+          const mStr = `${ta.major || ''} ${ta.department || ''} ${ta.academicDegree || ''}`.toLowerCase();
+          if (mStr.includes('müəllimliyi') || mStr.includes('muellimliyi')) continue;
+        }
+        const key = u || em || ta.id;
+        if (seenTeacherAppKeys.has(key)) continue;
+        seenTeacherAppKeys.add(key);
+        teacherApplications.push(ta);
+      }
+
+      // 2. Canonical Student Applications (deduplicated strictly within students — never collides with teacher keys)
+      // Status priority is monotonic so an approved record ALWAYS supersedes a stale local pending duplicate.
+      const statusRank = (st) => {
+        if (st === 'Təsdiqləndi' || st === 'Qəbul Edildi' || st === 'Aktiv') return 3;
+        if (st === 'Rədd edildi') return 2;
+        return 1;
+      };
+      const studentAppIndexByKey = new Map();
+      const studentApplications = [];
+      for (const sa of (data.applications || [])) {
+        if (!sa || !sa.fullName || isRemoved(sa) || isTestStub(sa)) continue;
+        if (delApps.has(sa.id)) continue;
+        const u = normUser(sa.username);
+        const key = u || String(sa.email || '').toLowerCase().trim() || sa.id;
+        if (studentAppIndexByKey.has(key)) {
+          const prevIdx = studentAppIndexByKey.get(key);
+          const prev = studentApplications[prevIdx];
+          if (statusRank(sa.status) > statusRank(prev.status)) {
+            studentApplications[prevIdx] = sa;
+          }
+          continue;
+        }
+        studentAppIndexByKey.set(key, studentApplications.length);
+        studentApplications.push(sa);
+      }
+
+      // 3. Canonical Active Approved Members (aligned 1:1 with approved student applications)
+      const seenMemberKeys = new Set();
+      const activeMembers = [];
+      for (const m of (data.members || [])) {
+        if (!m || !m.fullName || isRemoved(m) || isTestStub(m)) continue;
+        if (delMembers.has(m.id)) continue;
+        const isActive = m.status === 'Aktiv' || m.status === 'Təsdiqləndi';
+        if (!isActive) continue;
+        const u = normUser(m.username);
+        const key = u || String(m.email || '').toLowerCase().trim() || m.id;
+        if (seenMemberKeys.has(key)) continue;
+        seenMemberKeys.add(key);
+        activeMembers.push(m);
+      }
+
+      // Ensure any approved student application missing from data.members is also reflected deterministically
+      for (const sa of studentApplications) {
+        if (sa.status !== 'Təsdiqləndi' && sa.status !== 'Qəbul Edildi' && sa.status !== 'Aktiv') continue;
+        const u = normUser(sa.username);
+        const key = u || String(sa.email || '').toLowerCase().trim() || sa.id;
+        if (!seenMemberKeys.has(key)) {
+          seenMemberKeys.add(key);
+          activeMembers.push(Object.assign({}, sa, { status: 'Aktiv' }));
+        }
+      }
+
+      const approvedStudents = studentApplications.filter(
+        (a) => a.status === 'Təsdiqləndi' || a.status === 'Qəbul Edildi' || a.status === 'Aktiv'
+      ).length;
+      const pendingStudents = studentApplications.filter((a) => a.status === 'Gözləyir').length;
+      const rejectedStudents = studentApplications.filter((a) => a.status === 'Rədd edildi').length;
+      const pendingTeachers = teacherApplications.filter((a) => a.status === 'Gözləyir').length;
+      const approvedTeachers = Math.max(
+        teachers.filter((t) => t.status === 'Aktiv' || t.status === 'Təsdiqləndi').length,
+        teacherApplications.filter((a) => a.status === 'Təsdiqləndi' || a.status === 'Aktiv').length
+      );
+
+      return {
+        studentApplications,
+        teacherApplications,
+        teachers,
+        activeMembers,
+        counts: {
+          studentsTotal: studentApplications.length,
+          studentsApproved: approvedStudents,
+          studentsPending: pendingStudents,
+          studentsRejected: rejectedStudents,
+          teachersTotal: Math.max(teachers.length, teacherApplications.length),
+          teachersApproved: approvedTeachers,
+          teachersPending: pendingTeachers,
+          activeMembersCount: activeMembers.length,
+          allTotal: studentApplications.length + teacherApplications.length
+        }
+      };
+    }
+
     /** Bind pagehide, beforeunload, and cross-tab storage synchronization. */
     _bindLifecycleHooks() {
       if (typeof global.addEventListener !== 'function') return;

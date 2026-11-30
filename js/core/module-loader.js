@@ -7,7 +7,7 @@
 (function (global) {
   'use strict';
 
-  const ASSET_VERSION = '20261129_cmss_v400';
+  const ASSET_VERSION = '20261201_cmss_v410';
 
   /** @type {Record<string, { src: string, deps?: string[], onLoad?: () => void, priority?: 'high'|'low' }>} */
   const MODULE_MANIFEST = {

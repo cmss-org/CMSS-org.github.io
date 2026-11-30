@@ -13,10 +13,14 @@ function escapeHtml(str) {
 const PresidentPortal = {
   renderMetrics() {
     const data = getClubData();
-    const apps = data.applications || [];
-    const members = data.members || [];
-    const pending = apps.filter(a => a.status === "Gözləyir").length;
-    const approved = apps.filter(a => a.status === "Təsdiqləndi" || a.status === "Qəbul Edildi").length || members.length;
+    const canon = (window.CMSS && window.CMSS.store && typeof window.CMSS.store.getCanonicalCollections === "function")
+      ? window.CMSS.store.getCanonicalCollections()
+      : null;
+
+    const apps = canon ? canon.studentApplications : (data.applications || []);
+    const pending = canon ? canon.counts.studentsPending : apps.filter(a => a.status === "Gözləyir").length;
+    const approved = canon ? canon.counts.studentsApproved : apps.filter(a => a.status === "Təsdiqləndi" || a.status === "Qəbul Edildi").length;
+    const activeMembersCount = canon ? canon.counts.activeMembersCount : (data.members || []).filter(m => m.status === "Aktiv" || m.status === "Təsdiqləndi").length;
     const eventsCount = (data.events || []).length;
 
     const tasks = data.tasks || [];
@@ -38,49 +42,30 @@ const PresidentPortal = {
     const elTotalSubs = document.getElementById("metricTotalSubmissions");
     const elPendingSubs = document.getElementById("metricPendingTaskReviews");
 
-    const studentUserSet = new Set([
-      "fatimapirieva", "fatimapiriyeva", "xaqan", "nuhov", "anar_aliyev", "gunay", "elmir_m", "kenan_bio", "fatimirzz",
-      "ayla_hüseynova", "ayla_huseynova", "solo", "bakhshaliyevsky"
-    ]);
-    const knownRealTeachers = new Set(["sefanyamuellim", "fidan_m", "hasanovasusan", "leyla_25"]);
-    const isStudentMember = (item) => {
-      if (!item) return false;
-      const u = (item.username || "").toLowerCase().replace(/^@/, "").trim();
-      const em = (item.email || "").toLowerCase().trim();
-      if (knownRealTeachers.has(u)) return false;
-      if (studentUserSet.has(u) || em.includes("fatima") || em.includes("xaqan") || em.includes("nuhov") || em === "ms.ayla2004@gmail.com") return true;
-      const mStr = `${item.major || ""} ${item.department || ""} ${item.academicDegree || ""}`.toLowerCase();
-      return mStr.includes("müəllimliyi") || mStr.includes("muellimliyi");
-    };
-
-    const teachers = (data.teachers || []).filter(t => !isStudentMember(t));
-    const teacherApps = (data.teacherApplications || []).filter(a => !isStudentMember(a));
-    const pendingTeachers = teacherApps.filter(a => a.status === "Gözləyir").length;
-    const approvedTeachers = teachers.filter(t => t.status === "Aktiv" || t.status === "Təsdiqləndi").length;
+    const teachersTotal = canon ? canon.counts.teachersTotal : (data.teachers || []).length;
+    const pendingTeachers = canon ? canon.counts.teachersPending : (data.teacherApplications || []).filter(a => a.status === "Gözləyir").length;
 
     const elTotalTeachers = document.getElementById("metricTotalTeachers");
     const elPendingTeachers = document.getElementById("metricPendingTeachers");
 
-    const activeMembersCount = members.filter(m => m.status === "Aktiv" || m.status === "Təsdiqləndi").length;
-
     if (elTotal) elTotal.innerText = apps.length;
     if (elPending) elPending.innerText = pending;
-    if (elApproved) elApproved.innerText = approved;
+    if (elApproved) elApproved.innerText = Math.max(approved, activeMembersCount);
     if (elEvents) elEvents.innerText = eventsCount;
 
     if (elTotalTasks) elTotalTasks.innerText = tasks.length;
     if (elTotalSubs) elTotalSubs.innerText = totalSubmissions;
     if (elPendingSubs) elPendingSubs.innerText = pendingTaskReviews;
 
-    if (elTotalTeachers) elTotalTeachers.innerText = Math.max(teachers.length, approvedTeachers);
+    if (elTotalTeachers) elTotalTeachers.innerText = teachersTotal;
     if (elPendingTeachers) elPendingTeachers.innerText = pendingTeachers;
 
     const elSupMembers = document.getElementById("supervisionStatMembers");
     const elSupTeachers = document.getElementById("supervisionStatTeachers");
     const elSupSubs = document.getElementById("supervisionStatSubmissions");
     const elSupPending = document.getElementById("supervisionStatPending");
-    if (elSupMembers) elSupMembers.innerText = activeMembersCount;
-    if (elSupTeachers) elSupTeachers.innerText = Math.max(teachers.length, approvedTeachers);
+    if (elSupMembers) elSupMembers.innerText = Math.max(approved, activeMembersCount);
+    if (elSupTeachers) elSupTeachers.innerText = teachersTotal;
     if (elSupSubs) elSupSubs.innerText = totalSubmissions;
     if (elSupPending) elSupPending.innerText = pendingTaskReviews;
 
@@ -245,21 +230,24 @@ const PresidentPortal = {
       isTeacher: false
     }));
 
-    // Unified list with deduplication by username/email
-    const seenMap = new Set();
+    // Category-isolated deduplication (guarantees students sharing a username with a teacher, e.g. leyla_25, are NEVER silently dropped)
+    const seenTeachers = new Set();
+    const seenStudents = new Set();
     const unifiedApps = [];
 
-    // Prioritize teacherApps
     teacherApps.forEach(ta => {
-      const key = (ta.username || ta.email || ta.id).toLowerCase();
-      seenMap.add(key);
-      unifiedApps.push(ta);
+      const key = (ta.username || ta.email || ta.id).toLowerCase().replace(/^@/, "").trim();
+      if (!seenTeachers.has(key)) {
+        seenTeachers.add(key);
+        unifiedApps.push(ta);
+      }
     });
 
     studentApps.forEach(sa => {
-      const key = (sa.username || sa.email || sa.id).toLowerCase();
-      if (!seenMap.has(key)) {
-        seenMap.add(key);
+      if (typeof window.isRemovedFormerMember === "function" && window.isRemovedFormerMember(sa)) return;
+      const key = (sa.username || sa.email || sa.id).toLowerCase().replace(/^@/, "").trim();
+      if (!seenStudents.has(key)) {
+        seenStudents.add(key);
         unifiedApps.push(sa);
       }
     });
@@ -3468,9 +3456,9 @@ E-poçt: suleyman.hacizade.232bioing@wcu.edu.az | suleyman.hacizade1@gmail.com
         console.warn("[PresidentPortal] Daimi reyestr oxuma bildirişi:", errReg);
       }
 
-      // 1. Edge Serverless Gateway (/api/sync) ilə sinxronizasiya
-      try {
-        const res = await fetch("/api/sync?action=GET_ALL");
+      // 1. Edge Serverless Gateway (/api/sync) ilə sinxronizasiya (yalnız backend host-da; statik GitHub Pages-də 404 sorğusu etmə)
+      if (!window.CMSS || !window.CMSS.sync || window.CMSS.sync.hasServerApi()) try {
+        const res = await fetch("/api/sync?action=GET_ALL", { priority: "low" });
         if (res.ok) {
           const result = await res.json();
           if (result && result.success) {
@@ -3576,8 +3564,11 @@ E-poçt: suleyman.hacizade.232bioing@wcu.edu.az | suleyman.hacizade1@gmail.com
         console.warn("[PresidentPortal] /api/sync oxuma bildirişi:", errApi);
       }
 
-      // 2. Canlı ntfy Bulud Şinindən (Real-time Cloud Bus) birbaşa oxu (Yalnız real müraciətlər)
-      try {
+      // 2. Canlı ntfy Bulud Şinindən (Real-time Cloud Bus) birbaşa oxu (Yalnız manual/60s aralıqla — 429 limitini qorumaq üçün)
+      const nowNtfy = Date.now();
+      const shouldPollNtfy = !silent || !window._lastPresidentNtfyPoll || (nowNtfy - window._lastPresidentNtfyPoll) >= 45000;
+      if (shouldPollNtfy) try {
+        window._lastPresidentNtfyPoll = nowNtfy;
         window._alreadyNotifiedIncomingAppIds = window._alreadyNotifiedIncomingAppIds || new Set();
         (data.applications || []).forEach(a => { if (a && a.id) window._alreadyNotifiedIncomingAppIds.add(a.id); });
 
@@ -3997,7 +3988,7 @@ E-poçt: suleyman.hacizade.232bioing@wcu.edu.az | suleyman.hacizade1@gmail.com
       if (!document.hidden && navigator.onLine && isVisible) {
         this.syncFromCloud(true);
       }
-    }, 15000);
+    }, 60000);
   },
 
   stopAutoSync() {

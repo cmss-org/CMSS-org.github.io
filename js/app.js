@@ -235,10 +235,9 @@ async function syncCloudApprovals(targetUser, options = {}) {
 
     // 1. Qlobal Rəsmi Daimi Reyestr (data/members_registry.json — Sədr təsdiqləri + profil yeniləmələri + gözləyən müraciətlər)
     try {
-      const basePath = (typeof window !== "undefined" && window.location && window.location.pathname)
-        ? window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1)
-        : "";
-      const regUrl = basePath + "data/members_registry.json?t=" + Date.now();
+      const regUrl = (window.CMSS && window.CMSS.sync && typeof window.CMSS.sync.getRegistryUrl === "function")
+        ? window.CMSS.sync.getRegistryUrl()
+        : "./data/members_registry.json?t=" + Date.now();
 
       const regRes = await fetch(regUrl, { cache: "no-store", priority: "low" }).catch(() => null);
       if (regRes && regRes.ok) {
@@ -260,13 +259,22 @@ async function syncCloudApprovals(targetUser, options = {}) {
           bucket.push(m);
         }
         const appByUserMap = new Map();
+        const appByEmailMap = new Map();
         for (let i = 0; i < data.applications.length; i++) {
           const a = data.applications[i];
-          if (!a || !a.username) continue;
-          const au = a.username.toLowerCase().replace(/^@/, "").trim();
-          let bucket = appByUserMap.get(au);
-          if (!bucket) { bucket = []; appByUserMap.set(au, bucket); }
-          bucket.push(a);
+          if (!a) continue;
+          if (a.username) {
+            const au = a.username.toLowerCase().replace(/^@/, "").trim();
+            let bucket = appByUserMap.get(au);
+            if (!bucket) { bucket = []; appByUserMap.set(au, bucket); }
+            bucket.push(a);
+          }
+          if (a.email) {
+            const ae = String(a.email).toLowerCase().trim();
+            let eBucket = appByEmailMap.get(ae);
+            if (!eBucket) { eBucket = []; appByEmailMap.set(ae, eBucket); }
+            eBucket.push(a);
+          }
         }
 
         if (regData && Array.isArray(regData.members)) {
@@ -305,8 +313,10 @@ async function syncCloudApprovals(targetUser, options = {}) {
             if (!regApp || !regApp.username) return;
             if (typeof window.isRemovedFormerMember === "function" && window.isRemovedFormerMember(regApp)) return;
             const u = regApp.username.toLowerCase().replace(/^@/, "").trim();
+            const em = String(regApp.email || "").toLowerCase().trim();
             if (data.pendingOverrideIds.includes(regApp.id) || data.pendingOverrideIds.includes(u) || data.rejectedAppIds.includes(regApp.id)) return;
-            const targets = appByUserMap.get(u) || [];
+            const userTargets = appByUserMap.get(u) || [];
+            const targets = userTargets.length > 0 ? userTargets : (em ? (appByEmailMap.get(em) || []) : []);
             if (targets.length > 0) {
               targets.forEach(target => {
                 if (target.status !== "Təsdiqləndi") { target.status = "Təsdiqləndi"; updated = true; }
@@ -693,6 +703,20 @@ async function syncCloudApprovals(targetUser, options = {}) {
         PresidentPortal.renderMetrics();
         PresidentPortal.renderApplicationsTable();
         if (PresidentPortal.renderMembersAccountsTable) PresidentPortal.renderMembersAccountsTable();
+        if (PresidentPortal.renderTeachersAccountsTable) PresidentPortal.renderTeachersAccountsTable();
+        if (PresidentPortal.renderProfileChangeLog) PresidentPortal.renderProfileChangeLog();
+      }
+      if (_isRealEngine(window.MembersPortal)) {
+        if (typeof MembersPortal.renderMemberDashboard === "function") MembersPortal.renderMemberDashboard();
+        if (typeof MembersPortal.renderMembersDirectory === "function") MembersPortal.renderMembersDirectory();
+        if (typeof MembersPortal.renderTeachersDirectory === "function") MembersPortal.renderTeachersDirectory();
+      }
+      if (_isRealEngine(window.TeacherPortal)) {
+        if (typeof TeacherPortal.renderTeacherDashboard === "function") TeacherPortal.renderTeacherDashboard();
+      }
+      if (typeof updateAuthUI === "function") updateAuthUI();
+      if (window.CMSS && window.CMSS.bus) {
+        window.CMSS.bus.emit("state:cloud-reconciled", { timestamp: Date.now() });
       }
       return true;
     }
@@ -1847,11 +1871,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 3. Canlı Bulud SSE və Avtomatik Sinxronizasiya Şlüzü (Cross-Device Real-time SSE Sync)
-  function initRealtimeCloudSSE() {
-    if (typeof EventSource === "undefined") return;
+  // 3. Canlı Bulud SSE və Avtomatik Sinxronizasiya Şlüzü (Cross-Device & Cross-OS PWA Self-Healing SSE Sync)
+  let _activeCloudSSE = null;
+  function initRealtimeCloudSSE(forceReconnect = false) {
+    if (typeof EventSource === "undefined" || !navigator.onLine) return;
+    if (_activeCloudSSE) {
+      if (!forceReconnect && _activeCloudSSE.readyState !== EventSource.CLOSED) {
+        return;
+      }
+      try { _activeCloudSSE.close(); } catch (e) {}
+      _activeCloudSSE = null;
+    }
     try {
       const sse = new EventSource("https://ntfy.sh/cmss_org_cloud_sync_v1_secure/sse");
+      _activeCloudSSE = sse;
       sse.onmessage = async (event) => {
         try {
           const item = JSON.parse(event.data);
@@ -2368,17 +2401,31 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     } catch (e) {}
   }
-  // Defer real-time SSE & cloud registry hydration to idle time so LCP/FCP never contend
-  const startBackgroundSync = () => {
-    initRealtimeCloudSSE();
+  // Defer real-time SSE & cloud registry hydration to idle time so LCP/FCP never contend,
+  // and bind universal Cross-OS PWA wake/focus/online reconciliation so tablets/phones never drift.
+  const runUnifiedCloudSync = () => {
     if (typeof syncCloudApprovals === "function") {
-      syncCloudApprovals().then(changed => {
+      return syncCloudApprovals().then(changed => {
         if (changed && typeof updateAuthUI === "function") updateAuthUI();
+        return changed;
+      }).catch(() => false);
+    }
+    return Promise.resolve(false);
+  };
+
+  const startBackgroundSync = () => {
+    initRealtimeCloudSSE(false);
+    runUnifiedCloudSync();
+    if (window.CMSS && window.CMSS.sync && typeof window.CMSS.sync.bindCrossDeviceLifecycle === "function") {
+      window.CMSS.sync.bindCrossDeviceLifecycle({
+        cooldownMs: 12000,
+        onReconnectSSE: () => initRealtimeCloudSSE(false),
+        onSync: () => runUnifiedCloudSync()
       });
     }
   };
   if (window.CMSS && window.CMSS.scheduler) {
-    window.CMSS.scheduler.whenIdle(startBackgroundSync, 1500);
+    window.CMSS.scheduler.whenIdle(startBackgroundSync, 1200);
   } else {
     setTimeout(startBackgroundSync, 400);
   }

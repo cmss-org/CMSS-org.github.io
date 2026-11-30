@@ -1,8 +1,8 @@
 {
-  "version": "4.0.2",
-  "build": "20261201-cmss-email-notifier",
-  "timestamp": 1796078100000,
+  "version": "4.1.0",
+  "build": "20261201-cmss-universal-pwa-sync",
+  "timestamp": 1796079600000,
   "organization": "CarboxMol Scientific Society (CMSS)",
   "domain": "https://cmss-org.github.io/",
-  "description": "CarboxMol Scientific Society (CMSS) v4.0.2 — İki-kanallı CMSS E-poçt Bildiriş Mühərriki (Gmail Primary + WCU CC & Avtomatik Failover + JSON success yoxlanışı)"
+  "description": "CarboxMol Scientific Society (CMSS) v4.1.0 — Bütün Cihaz və OS-lərdə (Mac, Windows, iPad/Android PWA) Vahid Kanonik Üzv Hesabı, Avtomatik PWA Oyanış & SSE Bərpa Sinxronizasiyası"
 }

@@ -279,14 +279,19 @@ const MembersPortal = {
     const countBadge = document.getElementById("membersDirectoryCount");
     if (!container) return;
 
-    const data = getClubData();
-    const members = (data.members || []).filter(m => {
-      if (!m || !m.fullName) return false;
-      const n = m.fullName.toLowerCase();
-      const e = (m.email || "").toLowerCase();
-      const u = (m.username || "").toLowerCase();
-      return !n.includes("test") && !e.includes("test") && !u.includes("test");
-    });
+    const canon = (window.CMSS && window.CMSS.store && typeof window.CMSS.store.getCanonicalCollections === "function")
+      ? window.CMSS.store.getCanonicalCollections()
+      : null;
+    const members = canon
+      ? canon.activeMembers
+      : (getClubData().members || []).filter(m => {
+          if (!m || !m.fullName) return false;
+          if (m.status !== "Aktiv" && m.status !== "Təsdiqləndi") return false;
+          const n = m.fullName.toLowerCase();
+          const e = (m.email || "").toLowerCase();
+          const u = (m.username || "").toLowerCase();
+          return !n.includes("test") && !e.includes("test") && !u.includes("test");
+        });
     const active = typeof getActiveMember === "function" ? getActiveMember() : null;
 
     if (countBadge) {
