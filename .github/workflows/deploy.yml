@@ -1,10 +1,8 @@
 name: Deploy CarboxMol Scientific Society (CMSS) to GitHub Pages
 
 on:
-  push:
-    branches:
-      - main
-      - master
+  repository_dispatch:
+    types: [deploy-cmss-pages]
   workflow_dispatch:
 
 permissions:
@@ -23,18 +21,48 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Verify Private Source Access Token
+        env:
+          PRIV_TOKEN: ${{ secrets.CMSS_PRIVATE_REPO_TOKEN }}
+        run: |
+          if [ -z "$PRIV_TOKEN" ]; then
+            echo "::error::Missing CMSS_PRIVATE_REPO_TOKEN secret. Add a Fine-Grained PAT with Contents:Read on cmss-org/CMSS-org in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Checkout Private CMSS Source Repository
         uses: actions/checkout@v4
+        with:
+          repository: cmss-org/CMSS-org
+          ref: main
+          token: ${{ secrets.CMSS_PRIVATE_REPO_TOKEN }}
+          path: _site
+          fetch-depth: 1
+
+      - name: Prepare Clean Production Web Artifact
+        run: |
+          test -f _site/index.html
+          rm -rf \
+            _site/.git \
+            _site/.github \
+            _site/.cursorrules \
+            _site/.gitignore \
+            _site/scripts \
+            _site/wiki \
+            _site/RESPONSIVE_AND_SEO_STANDARDS.md \
+            _site/tailwind.config.js \
+            _site/vercel.json \
+            _site/README.md
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
 
-      - name: Upload artifact
+      - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: "_site"
 
       - name: Deploy to GitHub Pages
         id: deployment
