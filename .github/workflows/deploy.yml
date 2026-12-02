@@ -39,7 +39,7 @@ jobs:
           path: _site
           fetch-depth: 1
 
-      - name: Prepare Clean Production Web Artifact
+      - name: Prepare & Minify Clean Production Web Artifact
         run: |
           test -f _site/index.html
           rm -rf \
@@ -49,10 +49,16 @@ jobs:
             _site/.gitignore \
             _site/scripts \
             _site/wiki \
+            _site/research_modules \
             _site/RESPONSIVE_AND_SEO_STANDARDS.md \
             _site/tailwind.config.js \
             _site/vercel.json \
             _site/README.md
+          npx --yes esbuild --version >/dev/null
+          find _site/js -type f -name '*.js' ! -name '3Dmol-min.js' -print0 | while IFS= read -r -d '' jsfile; do
+            npx --yes esbuild "$jsfile" --minify --target=es2020 --allow-overwrite --outfile="$jsfile"
+          done
+          npx --yes esbuild _site/sw.js --minify --target=es2020 --allow-overwrite --outfile=_site/sw.js
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
