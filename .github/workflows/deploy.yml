@@ -1,8 +1,9 @@
 name: Deploy CarboxMol Scientific Society (CMSS) to GitHub Pages
 
 on:
-  repository_dispatch:
-    types: [deploy-cmss-pages]
+  push:
+    branches:
+      - _deploy
   workflow_dispatch:
 
 permissions:
@@ -21,44 +22,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Verify Private Source Access Token
-        env:
-          PRIV_TOKEN: ${{ secrets.CMSS_PRIVATE_REPO_TOKEN }}
-        run: |
-          if [ -z "$PRIV_TOKEN" ]; then
-            echo "::error::Missing CMSS_PRIVATE_REPO_TOKEN secret. Add a Fine-Grained PAT with Contents:Read on cmss-org/CMSS-org in Settings -> Secrets and variables -> Actions."
-            exit 1
-          fi
-
-      - name: Checkout Private CMSS Source Repository
+      - name: Checkout Minified Production Artifact (_deploy)
         uses: actions/checkout@v4
         with:
-          repository: cmss-org/CMSS-org
-          ref: main
-          token: ${{ secrets.CMSS_PRIVATE_REPO_TOKEN }}
+          ref: _deploy
           path: _site
           fetch-depth: 1
 
-      - name: Prepare & Minify Clean Production Web Artifact
+      - name: Verify Production Entrypoint
         run: |
           test -f _site/index.html
-          rm -rf \
-            _site/.git \
-            _site/.github \
-            _site/.cursorrules \
-            _site/.gitignore \
-            _site/scripts \
-            _site/wiki \
-            _site/research_modules \
-            _site/RESPONSIVE_AND_SEO_STANDARDS.md \
-            _site/tailwind.config.js \
-            _site/vercel.json \
-            _site/README.md
-          npx --yes esbuild --version >/dev/null
-          find _site/js -type f -name '*.js' ! -name '3Dmol-min.js' -print0 | while IFS= read -r -d '' jsfile; do
-            npx --yes esbuild "$jsfile" --minify --target=es2020 --allow-overwrite --outfile="$jsfile"
-          done
-          npx --yes esbuild _site/sw.js --minify --target=es2020 --allow-overwrite --outfile=_site/sw.js
+          test -f _site/version.json
+          rm -rf _site/.git _site/.github
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
