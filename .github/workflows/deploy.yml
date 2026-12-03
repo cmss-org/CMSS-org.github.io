@@ -3,7 +3,7 @@ name: Deploy CarboxMol Scientific Society (CMSS) to GitHub Pages
 on:
   push:
     branches:
-      - _deploy
+      - main
   workflow_dispatch:
 
 permissions:
