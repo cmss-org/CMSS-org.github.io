@@ -1,0 +1,8 @@
+{
+  "version": "4.3.6",
+  "build": "20261205-cmss-deduplicated-84-unique-members",
+  "timestamp": 1796465500000,
+  "organization": "CarboxMol Scientific Society (CMSS)",
+  "domain": "https://cmss-org.github.io/",
+  "description": "CarboxMol Scientific Society (CMSS) v4.3.6 — 2 dublikat tələbə hesabının təmizlənməsi (tam 84 unikal aktiv üzv = 84 hesab) və IndexedDB/bulud qalıcı sinxronizasiyası"
+}
