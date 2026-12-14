@@ -1,0 +1,8 @@
+{
+  "version": "5.0.0",
+  "build": "20261215-cmss-v5-encrypted-vault-collective-council-zero-symbols",
+  "timestamp": 1797316800000,
+  "organization": "CarboxMol Scientific Society (CMSS)",
+  "domain": "https://cmss-org.github.io/",
+  "description": "CarboxMol Scientific Society (CMSS) v5.0.0 — Tam kriptoqrafik şifrələmə (Salted SHA-256 + RSA-OAEP-2048 + AES-256-GCM Admin Seyfi), 5-panelli sistem (Üzvlər, Müəllimlər, 3 Koordinatorluq Kollektiv Şura, Sədrlər, Eksklüziv Admin Paneli), bütün sənədlərin (HTML, PDF, DOCX, MD) yenilənməsi və daimi simvolsuz akademik standart"
+}
