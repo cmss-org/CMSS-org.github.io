@@ -1,0 +1,8 @@
+{
+  "version": "5.1.0",
+  "build": "20261220-cmss-v510-vercel-relay-and-auto-rescue",
+  "timestamp": 1797795800000,
+  "organization": "CarboxMol Scientific Society (CMSS)",
+  "domain": "https://cmss-org.github.io/",
+  "description": "CarboxMol Scientific Society (CMSS) v5.1.0 — 200ms Vercel Serverless Qeydiyyat Relay-i (cmss-reg-relay.vercel.app), lokal qeydiyyat bloklanmasının (deadlock) aradan qaldırılması, gecikmiş lokal müraciətlərin avtomatik xilas sinxronizasiyası (Auto-Rescue) və sıfır açıq şifrə bulud qoruması"
+}
